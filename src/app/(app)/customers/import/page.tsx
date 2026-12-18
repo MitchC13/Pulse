@@ -20,7 +20,12 @@ export default async function ImportCustomersPage() {
         icon={<FileUp />}
         title="Import customers"
         subtitle="Bring your existing customers in from a spreadsheet. Each row becomes a customer with its main contact."
-        actions={<ButtonLink href="/customers">Back to customers</ButtonLink>}
+        actions={
+          <>
+            {me.is_founder && <ButtonLink href="/customers/import/purchases">Import past purchases</ButtonLink>}
+            <ButtonLink href="/customers">Back to customers</ButtonLink>
+          </>
+        }
       />
       <div className="max-w-5xl">
         {canSell ? (

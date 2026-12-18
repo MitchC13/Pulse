@@ -182,7 +182,7 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
               <dl className="grid grid-cols-2 gap-4 border-t border-line p-6 text-sm">
                 <Row label="Open deals" value={String(openDeals.length)} />
                 <Row label="Purchases" value={String(d.engagements.length)} />
-                <Row label="Confirmed payments" value={money(d.collections.filter((c) => c.status === "confirmed" && c.currency === "USD").reduce((s, c) => s + c.amount, 0))} />
+                <Row label="Confirmed payments" value={confirmedByCurrency(d.collections)} />
                 <Row label="Main contact" value={primary?.full_name ?? null} />
               </dl>
             </Card>
@@ -214,7 +214,7 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
         <div className="grid gap-6 xl:grid-cols-[1fr_380px]">
           <div className="space-y-6">
             <Card>
-              <CardHeader title="What they bought" subtitle="Created when a deal is won. The sold price is locked once recorded." />
+              <CardHeader title="What they bought" subtitle="Created when a deal is won or a past purchase is imported. The sold price is locked once recorded." />
               {d.engagements.length === 0 ? (
                 <Empty title="Nothing sold yet">Mark a deal as won to record a sale.</Empty>
               ) : (
@@ -234,6 +234,7 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
                               {opp && (
                                 <> · from <Link className="text-accent hover:underline" href={`/sales/${opp.id}`}>{opp.key}</Link></>
                               )}
+                              {!opp && e.external_source && <> · imported from {IMPORT_SOURCE[e.external_source] ?? e.external_source}</>}
                             </div>
                           </div>
                           <div className="text-right">
@@ -321,7 +322,7 @@ export default async function CustomerPage({ params, searchParams }: PageProps<"
         <Card>
           <CardHeader title="Delivery tasks" subtitle="Onboarding steps created when a deal was won, chained in order. They also appear in each owner's My Work." />
           <div className="border-t border-line">
-            <TaskList tasks={tasks} compact empty={<Empty title="No delivery tasks">They&apos;re created automatically when a deal is marked won.</Empty>} />
+            <TaskList tasks={tasks} compact empty={<Empty title="No delivery tasks">They&apos;re created automatically when a deal is marked won, or when a purchase is imported as still onboarding.</Empty>} />
           </div>
         </Card>
       )}
@@ -445,3 +446,13 @@ function Timeline({ d }: { d: NonNullable<Awaited<ReturnType<typeof getAccountDe
     </ol>
   );
 }
+
+/** Confirmed money per currency, e.g. "$3,500 · CAD 594". Never converted. */
+function confirmedByCurrency(collections: { status: string; currency: string; amount: number }[]): string {
+  const t = new Map<string, number>();
+  for (const c of collections) if (c.status === "confirmed") t.set(c.currency, (t.get(c.currency) ?? 0) + c.amount);
+  if (!t.size) return money(0);
+  return [...t.entries()].sort().map(([cur, v]) => money(Math.round(v * 100) / 100, cur)).join(" · ");
+}
+
+const IMPORT_SOURCE: Record<string, string> = { stripe: "Stripe", quickbooks: "QuickBooks", csv: "a spreadsheet" };

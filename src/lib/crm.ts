@@ -88,6 +88,7 @@ export interface Engagement {
   status: EngagementStatus;
   success_person_id: string | null;
   created_at: string;
+  external_source: string | null; // set when imported (stripe, quickbooks, csv)
 }
 export interface Collection {
   id: string;
@@ -122,15 +123,30 @@ export interface OpportunityView extends Opportunity {
   nextOverdue: boolean;
 }
 
+/** Every row, past the API's 1,000-row page limit (long imported histories). */
+async function fetchAll<T>(page: (from: number, to: number) => PromiseLike<{ data: unknown[] | null; error: unknown }>): Promise<{ data: T[] }> {
+  const out: T[] = [];
+  const size = 1000;
+  for (let from = 0; from < 200_000; from += size) {
+    const { data, error } = await page(from, from + size - 1);
+    if (error) throw error;
+    out.push(...((data ?? []) as T[]));
+    if (!data || data.length < size) break;
+  }
+  return { data: out };
+}
+
 /** The whole visible CRM in one pass: used by the pipeline, the customer list and dashboards. */
 export const getCrm = cache(async () => {
   const s = await supabaseServer();
   const [accounts, contacts, opps, engagements, collections, people, { offers }, heldEvents] = await Promise.all([
-    s.from("pulse_accounts").select("*").order("name"),
-    s.from("pulse_contacts").select("id,account_id,full_name,email,phone,role_title,is_primary,consent_marketing,consent_source,consent_at,external_source,created_at").order("is_primary", { ascending: false }),
-    s.from("pulse_opportunities").select("*").order("created_at", { ascending: false }),
-    s.from("pulse_engagements").select("*").order("start_date", { ascending: false }),
-    s.from("pulse_collections").select("*").order("received_on", { ascending: false }),
+    fetchAll<Account>((a, b) => s.from("pulse_accounts").select("*").order("name").order("id").range(a, b)),
+    fetchAll<Contact>((a, b) =>
+      s.from("pulse_contacts").select("id,account_id,full_name,email,phone,role_title,is_primary,consent_marketing,consent_source,consent_at,external_source,created_at")
+        .order("is_primary", { ascending: false }).order("id").range(a, b)),
+    fetchAll<Opportunity>((a, b) => s.from("pulse_opportunities").select("*").order("created_at", { ascending: false }).order("id").range(a, b)),
+    fetchAll<Engagement>((a, b) => s.from("pulse_engagements").select("*").order("start_date", { ascending: false }).order("id").range(a, b)),
+    fetchAll<Collection>((a, b) => s.from("pulse_collections").select("*").order("received_on", { ascending: false }).order("id").range(a, b)),
     getPeople(),
     getOffers(),
     s.from("pulse_opportunity_events").select("opportunity_id").eq("to_stage", "held"),

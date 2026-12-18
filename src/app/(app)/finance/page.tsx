@@ -5,7 +5,9 @@ import { requireFounder } from "@/lib/auth";
 import { getScenarios } from "@/lib/scenarios";
 import { supabaseServer } from "@/lib/supabase/server";
 import { computeScenario } from "@/lib/finance/engine";
-import { dateTime, pct, usd, cad } from "@/lib/format";
+import { dateTime, pct, usd, cad, monthLabel, todayISO } from "@/lib/format";
+import { summarizeCollected, type CollectedRow, type CollectedSummary } from "@/lib/collected";
+import { getOffers } from "@/lib/data";
 import { Badge, ButtonLink, Card, CardHeader, Empty, Notice, PageHeader, PlanBadge, Stat } from "@/components/ui";
 import { CollectionsCostsChart } from "@/components/finance-chart";
 import { PnlTable } from "@/components/pnl-table";
@@ -16,11 +18,20 @@ export default async function FinancePage() {
   await requireFounder();
   const scenarios = await getScenarios();
   const supabase = await supabaseServer();
-  const [{ data: snaps }, { data: comp }, { count: payments }] = await Promise.all([
+  const [{ data: snaps }, { data: comp }, { count: payments }, { data: col }, { offers }] = await Promise.all([
     supabase.from("pulse_scenario_snapshots").select("id,label,calc_version,created_at,scenario_id").order("created_at", { ascending: false }).limit(10),
     supabase.from("pulse_compensation").select("id,kind,amount,currency,basis,status,note,person_id,pulse_people(name)"),
     supabase.from("pulse_payment_events").select("id", { count: "exact", head: true }),
+    supabase.rpc("pulse_collected_summary"),
+    getOffers(),
   ]);
+  const colData = (col ?? { rows: [], customers: 0, first: null }) as { rows: CollectedRow[]; customers: number; first: string | null };
+  const collected = summarizeCollected(
+    colData.rows.map((x) => ({ ...x, amount: Number(x.amount), payments: Number(x.payments) })),
+    todayISO(),
+    { customers: Number(colData.customers ?? 0), first: colData.first },
+  );
+  const offerName = new Map(offers.map((o) => [o.id, o.name]));
   const base = scenarios.find((s) => s.kind === "base");
   if (!base) {
     return (
@@ -92,6 +103,8 @@ export default async function FinancePage() {
         </Card>
       </div>
 
+      <CollectedCard s={collected} offerName={offerName} />
+
       {r.warnings.length > 0 && (
         <div className="mt-6 space-y-2">
           {r.warnings.map((w) => <Notice key={w} tone="plan">{w}</Notice>)}
@@ -146,7 +159,8 @@ export default async function FinancePage() {
       <Card className="mt-6">
         <CardHeader title="Compensation on record" subtitle="Founder-only. Changes require approval and an effective date." />
         {comp?.length ? (
-          <table className="w-full text-[13px]">
+          <div className="overflow-x-auto">
+          <table className="w-full min-w-[560px] text-[13px]">
             <tbody className="divide-y divide-line border-t border-line">
               {comp.map((c) => (
                 <tr key={c.id}>
@@ -158,6 +172,7 @@ export default async function FinancePage() {
               ))}
             </tbody>
           </table>
+          </div>
         ) : (
           <Empty title="No compensation records" />
         )}
@@ -173,5 +188,103 @@ function G({ label, value }: { label: string; value: React.ReactNode }) {
       <dt className="text-muted">{label}</dt>
       <dd className="tabular font-medium text-text">{value}</dd>
     </div>
+  );
+}
+
+const money = (v: number, cur: string) =>
+  new Intl.NumberFormat("en-CA", { style: "currency", currency: cur, currencyDisplay: "code", maximumFractionDigits: 0 }).format(v);
+const longDate = (iso: string) =>
+  new Intl.DateTimeFormat("en-CA", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
+
+function Totals({ t, currencies }: { t: Record<string, number>; currencies: string[] }) {
+  const shown = currencies.filter((c) => t[c]);
+  if (!shown.length) return <span className="text-faint">None</span>;
+  return (
+    <span className="flex flex-col">
+      {shown.map((c) => (
+        <span key={c}>{money(t[c], c)}</span>
+      ))}
+    </span>
+  );
+}
+
+/** ACTUAL money: payments a founder confirmed in PULSE (entered by the team or imported). Not reconciled with accounting. */
+function CollectedCard({ s, offerName }: { s: CollectedSummary; offerName: Map<string, string> }) {
+  const head = (first: string) => (
+    <tr className="text-left text-xs text-faint">
+      <th className="px-6 py-2.5 font-semibold">{first}</th>
+      {s.currencies.map((c) => (
+        <th key={c} className="px-3 py-2.5 text-right font-semibold">{c}</th>
+      ))}
+      <th className="px-6 py-2.5 text-right font-semibold">Payments</th>
+    </tr>
+  );
+  const cells = (t: Record<string, number>) =>
+    s.currencies.map((c) => (
+      <td key={c} className="tabular px-3 py-2 text-right">{t[c] ? money(t[c], c) : <span className="text-faint">—</span>}</td>
+    ));
+  return (
+    <Card className="mt-6" id="collected">
+      <CardHeader
+        title="Collected revenue"
+        subtitle={
+          s.first
+            ? `Confirmed payments since ${longDate(s.first)}, per currency (never converted). Not yet reconciled with accounting.`
+            : "Confirmed payments will show here. Nothing has been confirmed yet."
+        }
+        action={<Badge tone="good">ACTUAL</Badge>}
+      />
+      {s.payments === 0 ? (
+        <Empty title="No confirmed payments yet" action={<ButtonLink href="/customers/import/purchases" size="sm">Import past purchases</ButtonLink>}>
+          Payments count once a founder confirms them in Approvals, or when a founder imports past payments.
+        </Empty>
+      ) : (
+        <div className="border-t border-line">
+          <div className="grid gap-px bg-line sm:grid-cols-4">
+            {[
+              { k: "All time", v: <Totals t={s.lifetime} currencies={s.currencies} /> },
+              { k: "Last 12 months", v: <Totals t={s.last12} currencies={s.currencies} /> },
+              { k: "This month", v: <Totals t={s.thisMonth} currencies={s.currencies} /> },
+              { k: "Paying customers", v: `${s.customers.toLocaleString()} · ${s.payments.toLocaleString()} payments` },
+            ].map((x) => (
+              <div key={x.k} className="bg-surface px-6 py-4">
+                <p className="text-xs text-muted">{x.k}</p>
+                <div className="tabular mt-1 text-[17px] font-extrabold text-ink">{x.v}</div>
+              </div>
+            ))}
+          </div>
+          <div className="grid border-t border-line lg:grid-cols-2">
+            <div className="overflow-x-auto lg:border-r lg:border-line">
+              <table className="w-full text-[13px]">
+                <thead>{head("Month")}</thead>
+                <tbody className="divide-y divide-line">
+                  {s.months.map((m) => (
+                    <tr key={m.month}>
+                      <td className="px-6 py-2">{monthLabel(m.month)}</td>
+                      {cells(m.byCurrency)}
+                      <td className="tabular px-6 py-2 text-right text-muted">{m.payments || ""}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="overflow-x-auto border-t border-line lg:border-t-0">
+              <table className="w-full text-[13px]">
+                <thead>{head("Offer (all time)")}</thead>
+                <tbody className="divide-y divide-line">
+                  {s.byOffer.map((o) => (
+                    <tr key={o.offer_id ?? "none"}>
+                      <td className="px-6 py-2">{o.offer_id ? offerName.get(o.offer_id) ?? o.offer_id : <span className="text-muted">Not linked to a sale</span>}</td>
+                      {cells(o.byCurrency)}
+                      <td className="tabular px-6 py-2 text-right text-muted">{o.payments}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+    </Card>
   );
 }

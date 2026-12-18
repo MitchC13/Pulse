@@ -431,3 +431,62 @@ export async function updateEngagement(_: ActionResult, fd: FormData): Promise<A
   if (!data?.length) return fail("Only the success manager or a founder can change this.");
   return done("Saved.");
 }
+
+// ---------------------------------------------------------------- past purchases (founder only)
+
+const PaymentIn = z.object({
+  key: z.string().min(1).max(300),
+  amount: z.number().positive().max(10_000_000),
+  currency: z.string().regex(/^[A-Z]{3}$/),
+  received_on: z.iso.date(),
+  method: z.string().max(30).optional(),
+  reference: z.string().max(200).optional(),
+  note: z.string().max(500).optional(),
+});
+const PurchaseIn = z.object({
+  key: z.string().min(1).max(300),
+  customer: z.object({
+    name: z.string().max(200).optional(),
+    email: z.string().max(320).optional(),
+    phone: z.string().max(50).optional(),
+    organization: z.string().max(200).optional(),
+    external_id: z.string().max(200).optional(),
+  }),
+  offer_id: z.string().min(1).max(40),
+  start_date: z.iso.date(),
+  sold_amount: z.number().min(0).max(10_000_000),
+  currency: z.string().regex(/^[A-Z]{3}$/),
+  status: z.enum(["onboarding", "active", "paused", "cancelled", "completed"]),
+  payments: z.array(PaymentIn).max(500),
+});
+const SOURCE_IDS = ["stripe", "quickbooks", "csv"] as const;
+
+export interface PurchaseImportResult {
+  ok: boolean;
+  message?: string;
+  customers_created?: number;
+  customers_matched?: number;
+  purchases_created?: number;
+  purchases_existing?: number;
+  payments_created?: number;
+  payments_existing?: number;
+  payments_possible_duplicate?: number;
+  possible_duplicates?: { customer: string; date: string; amount: number; currency: string; already_from: string }[];
+  onboarding_started?: number;
+  collected?: Record<string, number>;
+  errors?: { purchase: number; customer: string; error: string }[];
+}
+
+/** One batch of past purchases. The browser sends the file in batches; each is safe to send again. */
+export async function importPurchases(batch: unknown, source: string): Promise<PurchaseImportResult> {
+  const me = await requireFounder();
+  if (me.aal !== "aal2") return { ok: false, message: "Sign in with two-factor to import payments." };
+  if (!(SOURCE_IDS as readonly string[]).includes(source)) return { ok: false, message: "Unknown source." };
+  const parsed = z.array(PurchaseIn).min(1).max(1000).safeParse(batch);
+  if (!parsed.success) return { ok: false, message: `Couldn't read the purchases: ${parsed.error.issues[0].message}` };
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc("pulse_import_purchases", { p_purchases: parsed.data, p_source: source });
+  if (error) return { ok: false, message: dbMessage(error) };
+  done();
+  return { ok: true, ...(data as Omit<PurchaseImportResult, "ok">) };
+}
