@@ -9,7 +9,7 @@ import { importPurchases } from "../../../crm-actions";
 
 export const metadata: Metadata = { title: "Import past purchases" };
 
-const BUSINESS_NAME: Record<string, string> = { TLD: "Listing Dealer", AGENCY: "Agency", SHARED: "Shared" };
+const BUSINESS_NAME: Record<string, string> = { TLD: "Lending Den", AGENCY: "Agency", SHARED: "Shared" };
 
 export default async function ImportPurchasesPage() {
   const me = await requireMember();

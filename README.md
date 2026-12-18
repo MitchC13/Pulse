@@ -1,8 +1,8 @@
 # PULSE HQ
 
-The internal operating system for The Listing Dealer, the Agency and Conquer: one place for the roadmap, everyone's work, the offer catalog and price approvals, and the founders' financial plan.
+The internal operating system for The Lending Den, the Agency and Conquer: one place for the roadmap, everyone's work, the offer catalog and price approvals, and the founders' financial plan.
 
-This is **Phase 0–1** of the build brief (`docs/kit/04-PULSE-HQ-Master-Build-Brief.md`).
+This is **Phase 0–1** of the build brief (`docs/kit/04-PULSE-HQ-Master-Build-Brief.md`), plus the manual-entry versions of the Phase 2 areas. **Start with [`docs/PULSE-overview.md`](docs/PULSE-overview.md)** for the full platform overview.
 
 ## What works today
 
@@ -20,7 +20,7 @@ This is **Phase 0–1** of the build brief (`docs/kit/04-PULSE-HQ-Master-Build-B
 | **People** | Team, workload, invites, and revoking access. |
 | **Tech & Integrations** | Every planned connection with its prerequisites. All are disabled; nothing is simulated. |
 | **Notifications** | Sent only on real transitions: assigned, unblocked, blocked, approval requested or decided. |
-| Customers, Sales, Marketing, Delivery, Partners, Events, Reports | Each page says what it will do, what it's waiting on, and what to use today. |
+| **Customers, Sales, Marketing, Delivery, Partners, Events, Reports, Settings** | All built. See [`docs/PULSE-overview.md`](docs/PULSE-overview.md) for what each one does. |
 
 ## How it's built
 

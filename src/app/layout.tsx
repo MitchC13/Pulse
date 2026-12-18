@@ -7,7 +7,7 @@ const mono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: { default: "PULSE HQ", template: "%s · PULSE HQ" },
-  description: "The internal operating system for The Listing Dealer, the Agency and Conquer.",
+  description: "The internal operating system for The Lending Den, the Agency and Conquer.",
   robots: { index: false, follow: false },
 };
 
