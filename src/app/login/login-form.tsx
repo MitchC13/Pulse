@@ -44,7 +44,7 @@ export function LoginForm({ next, notice }: { next: string; notice?: string }) {
       </Button>
       <div className="text-center text-xs">
         <Link href="/reset-password" className="text-muted hover:text-text">
-          Forgot your password?
+          First time here, or forgot your password?
         </Link>
       </div>
     </form>

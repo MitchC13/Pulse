@@ -1,5 +1,6 @@
 import { Users } from "lucide-react";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { requireMember, ROLE_LABEL, type Role } from "@/lib/auth";
 import { getPeople, getWorkGraph } from "@/lib/data";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -21,6 +22,8 @@ export default async function PeoplePage() {
   const me = await requireMember();
   const [people, { tasks }] = await Promise.all([getPeople(), getWorkGraph()]);
   const supabase = await supabaseServer();
+  const h = await headers();
+  const setPasswordUrl = `${h.get("x-forwarded-proto") ?? "https"}://${h.get("host")}/reset-password`;
   const { data: invites } = me.is_founder
     ? await supabase.from("pulse_invites").select("id,email,person_id,role,status,created_at,claimed_at").order("created_at", { ascending: false })
     : { data: [] };
@@ -35,8 +38,13 @@ export default async function PeoplePage() {
         title="People" subtitle="Who owns what. Access is invitation-only; a founder invites each person by email, and roles decide what they can see." />
       {me.is_founder && (
         <div className="mb-6">
-          <Notice tone="accent" title="How invites work today">
-            PULSE records the invite but doesn&apos;t send email yet. Tell the person to sign up at this site with the invited address and confirm it; on first sign-in they&apos;re linked to their profile and role. No one is invited automatically.
+          <Notice tone="accent" title="How to invite someone">
+            <ol className="mt-1 list-decimal space-y-1 pl-4">
+              <li>Here: open their card, choose <strong>Invite…</strong>, enter their work email and role, and record it.</li>
+              <li>In Supabase: Authentication, Users, <strong>Add user</strong>, <strong>Create new user</strong>. Enter the same email and any long password (don&apos;t share it), and tick <strong>Auto Confirm User</strong>.</li>
+              <li>Send them this link to choose their own password: <span className="font-mono text-[12px] text-text">{setPasswordUrl}</span></li>
+            </ol>
+            <p className="mt-2">When they first sign in, PULSE links them to their card and role. PULSE sends no email itself, and nobody is invited automatically.</p>
           </Notice>
         </div>
       )}

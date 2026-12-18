@@ -251,7 +251,7 @@ export async function invitePerson(_: ActionResult, fd: FormData): Promise<Actio
   const { error } = await supabase.rpc("pulse_invite", { p_person_id: parsed.data.person_id, p_email: parsed.data.email, p_role: parsed.data.role });
   if (error) return fail(dbMessage(error));
   return done(
-    `Invite recorded for ${parsed.data.email}. PULSE doesn't send email yet: tell them to create an account with this address; they're let in on first sign-in.`,
+    `Invite recorded for ${parsed.data.email}. Next: create their login in Supabase (step 2 above), then send them the set-password link.`,
   );
 }
 

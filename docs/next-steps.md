@@ -17,4 +17,12 @@ You can also send the files to Claude in a session to check them before importin
 
 ## 2. Invite the team
 
-Invites need each person's email, including Olivia's PULSE email. A founder adds them in People. Nobody is invited automatically.
+Mitch and Olivia are active. Isaac, Jervis, Sammy and Carl have no login yet (none of them use KeyOps). For each person:
+
+1. **PULSE, People:** open their card, choose **Invite…**, enter their work email and role, and record it (founder, two-step sign-in).
+2. **Supabase, Authentication, Users, Add user, Create new user:** the same email, any long password you don't share, and tick **Auto Confirm User**. Don't use "Send invitation": that email points at the shared project's main site address, which may be KeyOps.
+3. **Send them** https://pulse-taupe-three.vercel.app/reset-password. They enter their email, open the link, and choose their own password. On first sign-in PULSE links them to their card and role.
+
+Before step 3, check once in Supabase (Authentication, URL Configuration, Redirect URLs) that `https://pulse-taupe-three.vercel.app/**` is listed. Adding it doesn't change KeyOps. If it's missing, the email link lands on the main site address instead of PULSE.
+
+Supabase's built-in email sends only a few messages an hour. If a link doesn't arrive, wait and try again, or use the custom email sender KeyOps may already have set up.

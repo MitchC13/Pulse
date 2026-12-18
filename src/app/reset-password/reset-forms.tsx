@@ -39,7 +39,7 @@ export function ResetRequest() {
         <input id="email" name="email" type="email" required autoComplete="email" className={inputClass} />
       </Field>
       <Button type="submit" variant="primary" className="w-full" disabled={state === "busy"}>
-        Send reset link
+        Email me a link
       </Button>
       <div className="text-center text-xs">
         <Link href="/login" className="text-muted hover:text-text">
