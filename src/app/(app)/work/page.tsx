@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { CheckCheck, Plus } from "lucide-react";
 import { requireMember } from "@/lib/auth";
 import { getWorkGraph, type TaskView } from "@/lib/data";
 import { ButtonLink, Card, PageHeader, STATE_META, cn, inputClass, type TaskState } from "@/components/ui";
@@ -53,7 +53,8 @@ export default async function WorkPage({ searchParams }: PageProps<"/work">) {
   return (
     <>
       <PageHeader
-        title={scope === "mine" ? "My Work" : "All work"}
+        title={scope === "mine" ? "My work" : "All work"}
+        icon={<CheckCheck />}
         subtitle="Every task belongs to the roadmap, carries its dependencies and needs evidence to be done."
         actions={
           <ButtonLink href="/work/new" variant="primary">
@@ -90,7 +91,7 @@ export default async function WorkPage({ searchParams }: PageProps<"/work">) {
           {scope === "all" && <input type="hidden" name="scope" value="all" />}
           {view !== "list" && <input type="hidden" name="view" value={view} />}
           {state !== "open" && <input type="hidden" name="state" value={state} />}
-          <select name="project" defaultValue={project} className={cn(inputClass, "h-8 w-auto py-0 text-xs")} aria-label="Project">
+          <select name="project" defaultValue={project} className={cn(inputClass, "h-9 !w-auto rounded-full py-0 pr-8 text-xs")} aria-label="Project">
             <option value="">All projects</option>
             {projects.map((p) => (
               <option key={p.id} value={p.id}>
@@ -99,7 +100,7 @@ export default async function WorkPage({ searchParams }: PageProps<"/work">) {
             ))}
           </select>
           {scope === "all" && (
-            <select name="owner" defaultValue={owner} className={cn(inputClass, "h-8 w-auto py-0 text-xs")} aria-label="Owner">
+            <select name="owner" defaultValue={owner} className={cn(inputClass, "h-9 !w-auto rounded-full py-0 pr-8 text-xs")} aria-label="Owner">
               <option value="">Anyone</option>
               {people.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -108,8 +109,8 @@ export default async function WorkPage({ searchParams }: PageProps<"/work">) {
               ))}
             </select>
           )}
-          <input name="q" defaultValue={get("q")} placeholder="Search tasks" className={cn(inputClass, "h-8 w-40 py-0 text-xs")} />
-          <button className="h-8 rounded-lg border border-line-strong bg-surface px-3 text-xs font-medium hover:bg-canvas">Apply</button>
+          <input name="q" defaultValue={get("q")} placeholder="Search tasks" className={cn(inputClass, "h-9 !w-44 rounded-full py-0 text-xs")} />
+          <button className="h-9 rounded-full border border-line-strong bg-surface px-4 text-xs font-semibold hover:border-accent/40">Apply</button>
         </form>
       </div>
 
@@ -119,11 +120,11 @@ export default async function WorkPage({ searchParams }: PageProps<"/work">) {
             const col = list.filter((t) => t.state === s);
             return (
               <Card key={s} className="flex min-h-40 flex-col bg-surface/80">
-                <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
-                  <span className="text-xs font-semibold text-text">{STATE_META[s].label}</span>
-                  <span className="text-xs tabular text-faint">{col.length}</span>
+                <div className="flex items-center justify-between border-b border-line px-4 py-3.5">
+                  <span className="text-[14px] font-bold text-ink">{STATE_META[s].label}</span>
+                  <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs font-semibold tabular text-accent">{col.length}</span>
                 </div>
-                <ul className="divide-y divide-line">
+                <ul className="divide-y divide-line border-t border-line">
                   {col.slice(0, 60).map((t) => (
                     <TaskRow key={t.id} t={t} compact />
                   ))}
@@ -152,9 +153,9 @@ export default async function WorkPage({ searchParams }: PageProps<"/work">) {
         <div className="space-y-4">
           {[...groups.values()].map((g) => (
             <Card key={g.name}>
-              <div className="flex items-center justify-between border-b border-line px-5 py-2.5">
-                <span className="text-xs font-semibold text-text">{g.name}</span>
-                <span className="text-xs tabular text-faint">{g.tasks.length}</span>
+              <div className="flex items-center justify-between px-6 pb-3 pt-5">
+                <span className="text-[16px] font-bold tracking-[-0.02em] text-ink">{g.name}</span>
+                <span className="rounded-full bg-accent-soft px-2.5 py-0.5 text-xs font-semibold tabular text-accent">{g.tasks.length}</span>
               </div>
               <TaskList tasks={g.tasks} showOwner={scope === "all"} />
             </Card>
@@ -167,13 +168,13 @@ export default async function WorkPage({ searchParams }: PageProps<"/work">) {
 
 function Segmented({ items }: { items: { label: string; href: string; active: boolean }[] }) {
   return (
-    <div className="inline-flex rounded-lg border border-line-strong bg-surface p-0.5">
+    <div className="inline-flex rounded-full border border-line bg-[#efedf8] p-1">
       {items.map((i) => (
         <Link
           key={i.label}
           href={i.href}
           aria-current={i.active ? "page" : undefined}
-          className={cn("rounded-md px-2.5 py-1 text-xs font-medium", i.active ? "bg-ink text-white" : "text-muted hover:text-text")}
+          className={cn("rounded-full px-3 py-1.5 text-xs font-semibold transition-all", i.active ? "bg-surface text-ink shadow-[var(--shadow-card)]" : "text-muted hover:text-ink")}
         >
           {i.label}
         </Link>

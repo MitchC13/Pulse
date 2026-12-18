@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Lock } from "lucide-react";
-import { Badge, Card, PageHeader } from "./ui";
+import { Card, PageHeader } from "./ui";
 
 export interface Area {
   title: string;
@@ -16,9 +16,9 @@ export interface Area {
 export function ComingLater({ area }: { area: Area }) {
   return (
     <>
-      <PageHeader title={area.title} subtitle={area.summary} actions={<Badge tone="plan">{area.stage}</Badge>} />
+      <PageHeader eyebrow={area.stage} title={area.title} subtitle={area.summary} />
       <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="p-6 lg:col-span-2">
+        <Card deco className="p-7 lg:col-span-2">
           <div className="flex items-center gap-2 text-sm font-semibold text-text">
             <Lock size={15} className="text-faint" /> Not switched on yet
           </div>
@@ -27,7 +27,7 @@ export function ComingLater({ area }: { area: Area }) {
           <ul className="mt-2 space-y-2">
             {area.features.map((f) => (
               <li key={f} className="flex gap-2.5 text-sm text-text">
-                <span className="mt-2 size-1.5 shrink-0 rounded-full bg-plan" /> {f}
+                <span className="bg-brand mt-1.5 size-2 shrink-0 rounded-full" /> {f}
               </li>
             ))}
           </ul>

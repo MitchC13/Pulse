@@ -1,3 +1,4 @@
+import { Stamp } from "lucide-react";
 import type { Metadata } from "next";
 import { requireMember } from "@/lib/auth";
 import { getPeople } from "@/lib/data";
@@ -32,6 +33,7 @@ export default async function ApprovalsPage() {
   return (
     <>
       <PageHeader
+        icon={<Stamp />}
         title="Approvals"
         subtitle={
           me.is_founder
@@ -44,9 +46,9 @@ export default async function ApprovalsPage() {
         {pending.length === 0 ? (
           <Empty title="Nothing waiting">{me.is_founder ? "New price proposals and other requests land here." : "You have no open requests."}</Empty>
         ) : (
-          <ul className="divide-y divide-line">
+          <ul className="divide-y divide-line border-t border-line">
             {pending.map((a) => (
-              <li key={a.id} className="grid gap-5 px-5 py-5 lg:grid-cols-[1fr_340px]">
+              <li key={a.id} className="grid gap-5 px-6 py-5 lg:grid-cols-[1fr_340px]">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge tone="warn">Pending</Badge>
@@ -58,7 +60,7 @@ export default async function ApprovalsPage() {
                   {a.impact && <p className="mt-3 text-xs text-muted">{a.impact}</p>}
                 </div>
                 {me.is_founder ? (
-                  <div className="space-y-3 rounded-lg border border-line bg-canvas/50 p-4">
+                  <div className="space-y-3 rounded-2xl border border-line bg-[#f8f7fe] p-5">
                     <ActionForm action={decideApproval} className="space-y-3">
                       <input type="hidden" name="id" value={a.id} />
                       <input type="hidden" name="payload_hash" value={a.payload_hash} />
@@ -66,10 +68,10 @@ export default async function ApprovalsPage() {
                         <textarea id={`note-${a.id}`} name="note" rows={2} className={inputClass} />
                       </Field>
                       <div className="flex gap-2">
-                        <button name="decision" value="reject" className="h-9 flex-1 rounded-lg border border-line-strong bg-surface text-sm font-medium text-danger hover:bg-danger-soft">
+                        <button name="decision" value="reject" className="h-10 flex-1 rounded-full border border-line-strong bg-surface text-sm font-semibold text-danger hover:bg-danger-soft">
                           Reject
                         </button>
-                        <button name="decision" value="approve" className="h-9 flex-1 rounded-lg bg-good text-sm font-medium text-white hover:bg-good/90">
+                        <button name="decision" value="approve" className="h-10 flex-1 rounded-full bg-brand glow text-sm font-semibold text-white hover:opacity-95">
                           Approve
                         </button>
                       </div>
@@ -90,9 +92,9 @@ export default async function ApprovalsPage() {
         {decided.length === 0 ? (
           <Empty title="No decisions yet" />
         ) : (
-          <ul className="divide-y divide-line">
+          <ul className="divide-y divide-line border-t border-line">
             {decided.map((a) => (
-              <li key={a.id} className="flex flex-wrap items-start gap-3 px-5 py-3.5">
+              <li key={a.id} className="flex flex-wrap items-start gap-3 px-6 py-3.5">
                 <Badge tone={STATUS_TONE[a.status] ?? "muted"}>{a.status === "executed" ? "Approved" : a.status}</Badge>
                 <div className="min-w-0 flex-1">
                   <div className="text-sm text-text">{a.title}</div>

@@ -1,3 +1,4 @@
+import { Users } from "lucide-react";
 import type { Metadata } from "next";
 import { requireMember, ROLE_LABEL, type Role } from "@/lib/auth";
 import { getPeople, getWorkGraph } from "@/lib/data";
@@ -30,7 +31,8 @@ export default async function PeoplePage() {
 
   return (
     <>
-      <PageHeader title="People" subtitle="Who owns what. Access is invitation-only; a founder invites each person by email, and roles decide what they can see." />
+      <PageHeader icon={<Users />}
+        title="People" subtitle="Who owns what. Access is invitation-only; a founder invites each person by email, and roles decide what they can see." />
       {me.is_founder && (
         <div className="mb-6">
           <Notice tone="accent" title="How invites work today">
@@ -63,7 +65,7 @@ export default async function PeoplePage() {
                 <Mini label="Blocked" v={l.blocked} danger={l.blocked > 0} />
               </div>
               {me.is_founder && p.id !== me.person_id && (
-                <div className="mt-auto border-t border-line px-5 py-4">
+                <div className="mt-auto border-t border-line px-6 py-4">
                   {p.status === "active" ? (
                     <details>
                       <summary className="cursor-pointer text-xs font-medium text-danger">Revoke access…</summary>
@@ -102,9 +104,9 @@ export default async function PeoplePage() {
       {me.is_founder && (invites?.length ?? 0) > 0 && (
         <Card className="mt-6">
           <CardHeader title="Invite log" />
-          <ul className="divide-y divide-line">
+          <ul className="divide-y divide-line border-t border-line">
             {invites!.map((i) => (
-              <li key={i.id} className="flex flex-wrap items-center gap-3 px-5 py-2.5 text-[13px]">
+              <li key={i.id} className="flex flex-wrap items-center gap-3 px-6 py-2.5 text-[13px]">
                 <span className="font-medium">{people.find((p) => p.id === i.person_id)?.name}</span>
                 <span className="text-muted">{i.email}</span>
                 <Badge tone={i.status === "claimed" ? "good" : i.status === "pending" ? "warn" : "muted"}>{i.status}</Badge>

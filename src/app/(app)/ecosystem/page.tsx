@@ -1,3 +1,4 @@
+import { Network } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireMember } from "@/lib/auth";
@@ -41,6 +42,7 @@ export default async function EcosystemPage() {
   return (
     <>
       <PageHeader
+        icon={<Network />}
         title="Ecosystem"
         subtitle="How the three businesses feed each other: every offer, and the routes a customer takes between them. Built from the live offer catalog."
       />
@@ -56,7 +58,7 @@ export default async function EcosystemPage() {
             </div>
           }
         />
-        <div className="overflow-x-auto bg-[radial-gradient(circle_at_1px_1px,#e4e7ee_1px,transparent_0)] [background-size:20px_20px]">
+        <div className="overflow-x-auto bg-[radial-gradient(circle_at_1px_1px,#e2def5_1px,transparent_0)] [background-size:20px_20px]">
           <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label="Offer routes between businesses" className="mx-auto block">
             <defs>
               {Object.entries(KIND_COLOR).map(([k, c]) => (
@@ -68,7 +70,7 @@ export default async function EcosystemPage() {
             {cols.map((b, ci) => (
               <g key={b.id}>
                 <circle cx={PAD + ci * COL + 6} cy={24} r={5} fill={BUSINESS_COLOR[b.id]} />
-                <text x={PAD + ci * COL + 18} y={28} fontSize={13} fontWeight={600} fill="#171a2b">{b.name}</text>
+                <text x={PAD + ci * COL + 18} y={28} fontSize={13} fontWeight={600} fill="#12122a">{b.name}</text>
               </g>
             ))}
             {routes.map((r) => {
@@ -87,18 +89,18 @@ export default async function EcosystemPage() {
               const n = openTasks(o.id);
               return (
                 <Link key={o.id} href={`/offers/${o.id}`}>
-                  <g className="cursor-pointer [&:hover>rect:first-child]:stroke-[#4f46e5]">
-                    <rect x={p.x} y={p.y} width={W} height={H} rx={10} fill="#fff" stroke="#d3d8e3" />
+                  <g className="cursor-pointer [&:hover>rect:first-child]:stroke-[#5b5bf6]">
+                    <rect x={p.x} y={p.y} width={W} height={H} rx={14} fill="#fff" stroke="#dcd8ee" />
                     <rect x={p.x} y={p.y + 10} width={3} height={H - 20} rx={1.5} fill={BUSINESS_COLOR[o.business_id]} />
-                    <text x={p.x + 14} y={p.y + 23} fontSize={12.5} fontWeight={600} fill="#171a2b">{o.name.length > 27 ? o.name.slice(0, 26) + "…" : o.name}</text>
-                    <text x={p.x + 14} y={p.y + 42} fontSize={11} fill="#5f6680">
+                    <text x={p.x + 14} y={p.y + 23} fontSize={12.5} fontWeight={600} fill="#12122a">{o.name.length > 27 ? o.name.slice(0, 26) + "…" : o.name}</text>
+                    <text x={p.x + 14} y={p.y + 42} fontSize={11} fill="#5d5b7a">
                       {priceText(shown)}
                       {shown && shown.approval_status !== "approved" ? " · proposed" : ""}
                     </text>
                     {n > 0 && (
                       <g>
                         <rect x={p.x + W - 30} y={p.y + 8} width={22} height={16} rx={8} fill="#eceafd" />
-                        <text x={p.x + W - 19} y={p.y + 19.5} fontSize={10} fontWeight={600} textAnchor="middle" fill="#4f46e5">{n}</text>
+                        <text x={p.x + W - 19} y={p.y + 19.5} fontSize={10} fontWeight={600} textAnchor="middle" fill="#5b5bf6">{n}</text>
                         <title>{`${n} open linked tasks`}</title>
                       </g>
                     )}
@@ -112,9 +114,9 @@ export default async function EcosystemPage() {
 
       <Card className="mt-6">
         <CardHeader title="Routes" subtitle={`${routes.length} connections`} />
-        <ul className="divide-y divide-line">
+        <ul className="divide-y divide-line border-t border-line">
           {routes.map((r) => (
-            <li key={r.id} className="flex flex-wrap items-baseline gap-x-2 gap-y-1 px-5 py-2.5 text-[13px]">
+            <li key={r.id} className="flex flex-wrap items-baseline gap-x-2 gap-y-1 px-6 py-2.5 text-[13px]">
               <span className="h-0.5 w-4 shrink-0 translate-y-[-3px] rounded" style={{ background: KIND_COLOR[r.kind] }} />
               <Link href={`/offers/${r.from_offer_id}`} className="font-medium hover:underline">{offers.find((o) => o.id === r.from_offer_id)?.name}</Link>
               <span className="text-faint">→</span>

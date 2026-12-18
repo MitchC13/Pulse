@@ -6,36 +6,63 @@ export function cn(...c: Parameters<typeof clsx>) {
   return clsx(...c);
 }
 
-export function PageHeader({ title, subtitle, actions, eyebrow }: { title: string; subtitle?: ReactNode; actions?: ReactNode; eyebrow?: ReactNode }) {
+/**
+ * Big display heading. `accent` renders in the brand gradient; a gradient period closes the title.
+ * e.g. title="Hello," accent="Mitch"  →  Hello, Mitch.
+ */
+export function PageHeader({
+  title, accent, subtitle, actions, eyebrow, icon, period = true,
+}: { title: string; accent?: string; subtitle?: ReactNode; actions?: ReactNode; eyebrow?: ReactNode; icon?: ReactNode; period?: boolean }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div className="min-w-0">
-        {eyebrow && <div className="mb-1 text-xs font-medium uppercase tracking-wide text-faint">{eyebrow}</div>}
-        <h1 className="text-[22px] font-semibold tracking-tight text-text">{title}</h1>
-        {subtitle && <p className="mt-1 max-w-3xl text-sm text-muted">{subtitle}</p>}
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
+      <div className="flex min-w-0 items-start gap-4">
+        {icon && <span className="tile tile-violet mt-1 size-14 rounded-2xl [&>svg]:size-6">{icon}</span>}
+        <div className="min-w-0">
+          {eyebrow && <div className="eyebrow mb-2 text-plan">{eyebrow}</div>}
+          <h1 className="text-[34px] font-extrabold leading-[1.05] tracking-[-0.035em] text-ink sm:text-[44px]">
+            {title}
+            {accent && <> <span className="text-brand">{accent}</span></>}
+            {period && <span className="text-brand">.</span>}
+          </h1>
+          {subtitle && <p className="mt-2.5 max-w-3xl text-[15px] leading-relaxed text-muted">{subtitle}</p>}
+        </div>
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
   );
 }
 
-export function Card({ className, children, ...rest }: ComponentProps<"section">) {
+export function Card({ className, children, deco, ...rest }: ComponentProps<"section"> & { deco?: boolean }) {
   return (
-    <section className={cn("rounded-[var(--radius-card)] border border-line bg-surface shadow-[var(--shadow-card)]", className)} {...rest}>
+    <section className={cn("rounded-[var(--radius-card)] border border-line bg-surface shadow-[var(--shadow-card)]", deco && "deco", className)} {...rest}>
       {children}
     </section>
   );
 }
 
-export function CardHeader({ title, subtitle, action, className }: { title: ReactNode; subtitle?: ReactNode; action?: ReactNode; className?: string }) {
+export function CardHeader({
+  title, subtitle, action, className, icon, tile = "violet",
+}: { title: ReactNode; subtitle?: ReactNode; action?: ReactNode; className?: string; icon?: ReactNode; tile?: TileTone }) {
   return (
-    <div className={cn("flex items-start justify-between gap-3 border-b border-line px-5 py-3.5", className)}>
-      <div className="min-w-0">
-        <h2 className="text-sm font-semibold text-text">{title}</h2>
-        {subtitle && <p className="mt-0.5 text-xs text-muted">{subtitle}</p>}
+    <div className={cn("flex items-start justify-between gap-3 px-6 pb-3 pt-5", className)}>
+      <div className="flex min-w-0 items-center gap-3">
+        {icon && <Tile tone={tile} size={36}>{icon}</Tile>}
+        <div className="min-w-0">
+          <h2 className="text-[17px] font-bold tracking-[-0.02em] text-ink">{title}</h2>
+          {subtitle && <p className="mt-0.5 text-[13px] text-muted">{subtitle}</p>}
+        </div>
       </div>
       {action}
     </div>
+  );
+}
+
+export type TileTone = "blue" | "violet" | "pink" | "orange" | "green" | "soft";
+export function Tile({ tone = "violet", size = 36, children, className }: { tone?: TileTone; size?: number; children: ReactNode; className?: string }) {
+  return (
+    <span className={cn("tile", `tile-${tone}`, className)} style={{ width: size, height: size, borderRadius: Math.round(size * 0.3) }}>
+      {children}
+    </span>
   );
 }
 
@@ -56,7 +83,7 @@ const toneClass: Record<Tone, string> = {
 
 export function Badge({ tone = "neutral", children, className, title }: { tone?: Tone; children: ReactNode; className?: string; title?: string }) {
   return (
-    <span title={title} className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-medium leading-4", toneClass[tone], className)}>
+    <span title={title} className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold leading-4", toneClass[tone], className)}>
       {children}
     </span>
   );
@@ -77,7 +104,7 @@ export function BusinessBadge({ id }: { id: string | null | undefined }) {
   return <Badge tone={businessTone[id] ?? "neutral"}>{businessShort[id] ?? id}</Badge>;
 }
 
-export const BUSINESS_COLOR: Record<string, string> = { TLD: "#603BA5", AGENCY: "#177753", CONQUER: "#236AA0", SHARED: "#5B6478" };
+export const BUSINESS_COLOR: Record<string, string> = { TLD: "#7c4ddb", AGENCY: "#12916a", CONQUER: "#2f6fe4", SHARED: "#64627e" };
 
 export type TaskState = "planned" | "in_progress" | "blocked" | "done" | "cancelled";
 export const STATE_META: Record<TaskState, { label: string; tone: Tone }> = {
@@ -94,16 +121,16 @@ export function StateBadge({ state, waiting }: { state: TaskState; waiting?: boo
 }
 
 const btn = {
-  primary: "bg-ink text-white hover:bg-ink-2 disabled:bg-ink/50",
-  secondary: "border border-line-strong bg-surface text-text hover:bg-canvas disabled:text-faint",
-  ghost: "text-muted hover:bg-canvas hover:text-text",
+  primary: "bg-brand text-white glow hover:brightness-110 disabled:opacity-50 disabled:shadow-none",
+  secondary: "border border-line-strong bg-surface text-text shadow-[0_1px_2px_rgb(40_30_110/0.05)] hover:border-accent/40 hover:bg-accent-soft/40 disabled:text-faint",
+  ghost: "text-muted hover:bg-accent-soft/60 hover:text-text",
   danger: "bg-danger text-white hover:bg-danger/90 disabled:bg-danger/50",
   good: "bg-good text-white hover:bg-good/90 disabled:bg-good/50",
 };
 export function buttonClass(variant: keyof typeof btn = "secondary", size: "sm" | "md" = "md") {
   return cn(
-    "inline-flex items-center justify-center gap-1.5 rounded-lg font-medium transition-colors disabled:cursor-not-allowed",
-    size === "sm" ? "h-8 px-3 text-xs" : "h-9 px-3.5 text-sm",
+    "inline-flex items-center justify-center gap-1.5 rounded-full font-semibold transition-all disabled:cursor-not-allowed",
+    size === "sm" ? "h-8 px-3.5 text-xs" : "h-10 px-5 text-sm",
     btn[variant],
   );
 }
@@ -114,19 +141,24 @@ export function ButtonLink({ variant = "secondary", size = "md", className, ...r
   return <Link className={cn(buttonClass(variant, size), className)} {...rest} />;
 }
 
-export function Stat({ label, value, sub, badge, href, tone }: { label: string; value: ReactNode; sub?: ReactNode; badge?: ReactNode; href?: string; tone?: "danger" | "good" }) {
+export function Stat({
+  label, value, sub, badge, href, tone, icon, tile = "violet",
+}: { label: string; value: ReactNode; sub?: ReactNode; badge?: ReactNode; href?: string; tone?: "danger" | "good"; icon?: ReactNode; tile?: TileTone }) {
   const inner = (
-    <div className="flex h-full flex-col justify-between gap-2 p-4">
+    <div className="flex h-full flex-col gap-4 p-5">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-medium text-muted">{label}</span>
+        <span className="flex items-center gap-2.5">
+          {icon && <Tile tone={tile} size={34}>{icon}</Tile>}
+          <span className="text-[14px] font-semibold text-ink">{label}</span>
+        </span>
         {badge}
       </div>
-      <div className={cn("tabular text-2xl font-semibold tracking-tight", tone === "danger" ? "text-danger" : tone === "good" ? "text-good" : "text-text")}>{value}</div>
-      {sub && <div className="text-xs text-muted">{sub}</div>}
+      <div className={cn("tabular text-[34px] font-extrabold leading-none tracking-[-0.04em]", tone === "danger" ? "text-danger" : tone === "good" ? "text-good" : "text-ink")}>{value}</div>
+      {sub && <div className="text-[12.5px] text-muted">{sub}</div>}
     </div>
   );
   return (
-    <Card className={cn("min-h-[112px]", href && "transition-shadow hover:shadow-[var(--shadow-pop)]")}>
+    <Card deco className={cn("min-h-[150px]", href && "transition-all hover:-translate-y-0.5 hover:shadow-[var(--shadow-pop)]")}>
       {href ? (
         <Link href={href} className="block h-full rounded-[var(--radius-card)]">
           {inner}
@@ -150,7 +182,7 @@ export function Empty({ title, children, action }: { title: string; children?: R
 
 export function Avatar({ name, size = 24 }: { name: string | null | undefined; size?: number }) {
   const initial = (name ?? "?").slice(0, 1).toUpperCase();
-  const palette = ["#603BA5", "#177753", "#236AA0", "#a15c07", "#b42318", "#4f46e5"];
+  const palette = ["#7c4ddb", "#12916a", "#2f6fe4", "#e0459a", "#f2672e", "#4f5bf7"];
   const color = palette[(name ?? "").split("").reduce((a, c) => a + c.charCodeAt(0), 0) % palette.length];
   return (
     <span
@@ -172,7 +204,7 @@ export function Notice({ tone = "warn", children, title }: { tone?: "warn" | "da
     good: "border-good/25 bg-good-soft text-good",
   }[tone];
   return (
-    <div role="note" className={cn("rounded-lg border px-4 py-3 text-sm", c)}>
+    <div role="note" className={cn("rounded-2xl border px-4 py-3 text-sm", c)}>
       {title && <div className="font-semibold">{title}</div>}
       <div className={cn(title && "mt-0.5", "opacity-90")}>{children}</div>
     </div>
@@ -182,7 +214,7 @@ export function Notice({ tone = "warn", children, title }: { tone?: "warn" | "da
 export function Field({ label, hint, children, htmlFor }: { label: string; hint?: ReactNode; children: ReactNode; htmlFor?: string }) {
   return (
     <div className="space-y-1.5">
-      <label htmlFor={htmlFor} className="block text-xs font-medium text-ink-3">
+      <label htmlFor={htmlFor} className="block text-xs font-semibold text-ink-3">
         {label}
       </label>
       {children}
@@ -192,4 +224,4 @@ export function Field({ label, hint, children, htmlFor }: { label: string; hint?
 }
 
 export const inputClass =
-  "block w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm text-text placeholder:text-faint focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20 disabled:bg-canvas";
+  "block w-full rounded-xl border border-line-strong bg-surface px-3.5 py-2.5 text-sm text-text placeholder:text-faint focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/15 disabled:bg-canvas";

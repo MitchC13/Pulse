@@ -1,3 +1,4 @@
+import { Plus } from "lucide-react";
 import type { Metadata } from "next";
 import { requireMember } from "@/lib/auth";
 import { getBusinesses, getOffers, getWorkGraph } from "@/lib/data";
@@ -14,7 +15,8 @@ export default async function NewTaskPage({ searchParams }: PageProps<"/work/new
   const pre = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : "");
   return (
     <>
-      <PageHeader title="New task" subtitle="Link it to a project and milestone so it shows up in the roadmap and the right dashboards." />
+      <PageHeader icon={<Plus />}
+        title="New task" subtitle="Link it to a project and milestone so it shows up in the roadmap and the right dashboards." />
       <Card className="max-w-3xl p-6">
         <ActionForm action={createTask} className="space-y-5">
           <Field label="Title" htmlFor="title">

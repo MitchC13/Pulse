@@ -102,7 +102,7 @@ export function ScenarioEditor({ initial, readOnly, base }: { initial: Initial; 
           {readOnly ? (
             <h1 className="text-[22px] font-semibold tracking-tight">{name}</h1>
           ) : (
-            <input value={name} onChange={(e) => { setName(e.target.value); touch(); }} aria-label="Scenario name" className="w-full max-w-xl rounded-md border border-transparent bg-transparent px-1 -ml-1 text-[22px] font-semibold tracking-tight hover:border-line focus:border-accent focus:outline-none" />
+            <input value={name} onChange={(e) => { setName(e.target.value); touch(); }} aria-label="Scenario name" className="w-full max-w-xl rounded-xl border border-transparent bg-transparent px-2 -ml-2 text-[30px] font-extrabold tracking-[-0.03em] hover:border-line focus:border-accent focus:outline-none" />
           )}
         </div>
         <div className="flex flex-wrap gap-2">
@@ -224,9 +224,9 @@ function Kpi({ label, v, d, sub, invert, count }: { label: string; v: number | n
   const good = d !== null && d !== undefined && (invert ? d < 0 : d > 0);
   const bad = d !== null && d !== undefined && (invert ? d > 0 : d < 0);
   return (
-    <Card className="p-4">
-      <div className="text-xs font-medium text-muted">{label}</div>
-      <div className="mt-2 tabular text-xl font-semibold tracking-tight">{count ? (v ?? "—") : usd(v)}</div>
+    <Card deco className="p-5">
+      <div className="eyebrow text-faint">{label}</div>
+      <div className="mt-2.5 tabular text-[26px] font-extrabold tracking-[-0.03em]">{count ? (v ?? "—") : usd(v)}</div>
       <div className="mt-1 flex flex-wrap gap-x-2 text-[11px]">
         {d !== null && d !== undefined && Math.abs(d) >= 0.5 && (
           <span className={cn("tabular", good && "text-good", bad && "text-danger")}>{d > 0 ? "+" : "−"}{usd(Math.abs(d))} vs base</span>
@@ -261,7 +261,7 @@ function NumInput({ value, onChange, label, id, wide, disabled }: { value: numbe
         }
       }}
       className={cn(
-        "h-8 rounded-md border border-line bg-surface px-2 text-right text-[13px] tabular focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20",
+        "h-9 rounded-xl border border-line bg-surface px-2.5 text-right text-[13px] tabular focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/15",
         wide ? "w-full" : "w-[84px]",
         value === null && "border-warn/50 bg-warn-soft/40",
       )}

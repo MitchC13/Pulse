@@ -16,18 +16,20 @@ export function CollectionsCostsChart({ months, height = 220 }: { months: ChartM
   const max = Math.max(1, ...months.flatMap((m) => [m.gross ?? 0, m.costs ?? 0]));
   const nice = niceMax(max);
   const ticks = [0, nice / 4, nice / 2, (3 * nice) / 4, nice];
-  const W = Math.max(360, months.length * 64 + 60);
+  // Short ranges stretch to the card (scaled via viewBox); long ranges scroll at a fixed width.
+  const fits = months.length <= 8;
+  const W = fits ? 660 : months.length * 64 + 60;
   const left = 52, bottom = 24, top = 8;
   const plotH = height - bottom - top;
   const slot = (W - left - 8) / months.length;
-  const barW = Math.min(22, (slot - 14) / 2);
+  const barW = Math.min(30, (slot - 14) / 2);
   const y = (v: number) => top + plotH - (v / nice) * plotH;
 
   const bar = (x: number, v: number | null, color: string, label: string, m: ChartMonth) => {
     if (v === null) {
       return (
         <g key={label}>
-          <rect x={x} y={top + plotH - 14} width={barW} height={14} fill="none" stroke="#8b91a7" strokeDasharray="3 2" rx={4} />
+          <rect x={x} y={top + plotH - 14} width={barW} height={14} fill="none" stroke="#9896b0" strokeDasharray="3 2" rx={4} />
           <title>{`${monthLabel(m.period)} · ${label}: unknown`}</title>
         </g>
       );
@@ -51,21 +53,21 @@ export function CollectionsCostsChart({ months, height = 220 }: { months: ChartM
         <span className="inline-flex items-center gap-1.5"><span className="size-2.5 rounded-sm" style={{ background: COSTS }} /> Operating costs</span>
       </div>
       <div className="overflow-x-auto">
-        <svg width={W} height={height} viewBox={`0 0 ${W} ${height}`} role="img" aria-label="Planned collections and costs by month. Values in the table below." className="block">
+        <svg width={fits ? "100%" : W} viewBox={`0 0 ${W} ${height}`} role="img" aria-label="Planned collections and costs by month. Values in the table below." className="block">
           {ticks.map((t) => (
             <g key={t}>
-              <line x1={left} x2={W - 4} y1={y(t)} y2={y(t)} stroke="#e4e7ee" strokeWidth={1} />
-              <text x={left - 8} y={y(t) + 3.5} fontSize={10} textAnchor="end" fill="#8b91a7">{usd(t, { compact: true })}</text>
+              <line x1={left} x2={W - 4} y1={y(t)} y2={y(t)} stroke="#ebe8f7" strokeWidth={1} />
+              <text x={left - 8} y={y(t) + 3.5} fontSize={10} textAnchor="end" fill="#9896b0">{usd(t, { compact: true })}</text>
             </g>
           ))}
           {months.map((m, i) => {
             const cx = left + slot * i + slot / 2;
             return (
-              <g key={m.period} className="[&:hover>rect:first-child]:fill-[#f3f5f8]">
+              <g key={m.period} className="[&:hover>rect:first-child]:fill-[#f3f1fc]">
                 <rect x={left + slot * i} y={top} width={slot} height={plotH} fill="transparent" />
                 {bar(cx - barW - 1, m.gross, COLLECTIONS, "Collections", m)}
                 {bar(cx + 1, m.costs, COSTS, "Costs", m)}
-                <text x={cx} y={height - 6} fontSize={10.5} textAnchor="middle" fill="#5f6680">{monthLabel(m.period)}</text>
+                <text x={cx} y={height - 6} fontSize={10.5} textAnchor="middle" fill="#5d5b7a">{monthLabel(m.period)}</text>
               </g>
             );
           })}

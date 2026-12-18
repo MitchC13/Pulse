@@ -53,17 +53,17 @@ export default async function OfferPage({ params }: PageProps<"/offers/[id]">) {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-line text-left text-[11px] uppercase tracking-wide text-faint">
-                    <th className="px-5 py-2 font-medium">Version</th>
+                    <th className="px-6 py-2 font-medium">Version</th>
                     <th className="px-3 py-2 font-medium">Price</th>
                     <th className="px-3 py-2 font-medium">Effective</th>
                     <th className="px-3 py-2 font-medium">Status</th>
-                    <th className="px-5 py-2 font-medium"></th>
+                    <th className="px-6 py-2 font-medium"></th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-line">
+                <tbody className="divide-y divide-line border-t border-line">
                   {o.versions.map((v) => (
                     <tr key={v.id} className={v.id === o.current?.id ? "bg-good-soft/30" : undefined}>
-                      <td className="px-5 py-3 align-top">
+                      <td className="px-6 py-3 align-top">
                         <div className="font-medium">v{v.version}</div>
                         {v.id === o.current?.id && <div className="text-[11px] text-good">In effect</div>}
                       </td>
@@ -74,7 +74,7 @@ export default async function OfferPage({ params }: PageProps<"/offers/[id]">) {
                         {v.approved_at && <div className="mt-1 text-[11px] text-faint">{dateTime(v.approved_at)}</div>}
                         {v.note && <div className="mt-1 max-w-xs text-[11px] text-muted">{v.note}</div>}
                       </td>
-                      <td className="px-5 py-3 text-right align-top">
+                      <td className="px-6 py-3 text-right align-top">
                         {v.approval_status === "draft" && canPropose && (
                           <ActionForm action={submitOfferVersion} className="space-y-1">
                             <input type="hidden" name="version_id" value={v.id} />
@@ -135,13 +135,13 @@ export default async function OfferPage({ params }: PageProps<"/offers/[id]">) {
 
         <div className="space-y-6">
           <Card>
-            <dl className="divide-y divide-line text-sm">
+            <dl className="divide-y divide-line border-t border-line text-sm">
               <Row label="Billing">{o.billing.replace("_", " ")}</Row>
               <Row label="Lifecycle">{o.lifecycle}</Row>
               <Row label="Owner">{person(o.owner_person_id)}</Row>
             </dl>
             {o.deliverables && (
-              <div className="border-t border-line px-5 py-4">
+              <div className="border-t border-line px-6 py-4">
                 <div className="text-[11px] font-medium uppercase tracking-wide text-faint">Deliverables</div>
                 <p className="mt-1 whitespace-pre-wrap text-[13px] text-text">{o.deliverables}</p>
               </div>
@@ -149,9 +149,9 @@ export default async function OfferPage({ params }: PageProps<"/offers/[id]">) {
           </Card>
           <Card>
             <CardHeader title="Customer journey" subtitle="How this offer connects to others." action={<Link href="/ecosystem" className="text-xs font-medium text-accent hover:underline">Map</Link>} />
-            <ul className="divide-y divide-line">
+            <ul className="divide-y divide-line border-t border-line">
               {inc.map((r) => (
-                <li key={r.id} className="px-5 py-2.5 text-[13px]">
+                <li key={r.id} className="px-6 py-2.5 text-[13px]">
                   <Link href={`/offers/${r.from_offer_id}`} className="font-medium hover:underline">{name(r.from_offer_id)}</Link>
                   <span className="mx-1.5 text-faint">→ here</span>
                   <Badge tone="muted">{r.label}</Badge>
@@ -159,14 +159,14 @@ export default async function OfferPage({ params }: PageProps<"/offers/[id]">) {
                 </li>
               ))}
               {out.map((r) => (
-                <li key={r.id} className="px-5 py-2.5 text-[13px]">
+                <li key={r.id} className="px-6 py-2.5 text-[13px]">
                   <span className="text-faint">{ROUTE_LABEL[r.kind] ?? r.kind}</span> <ArrowRight size={11} className="inline text-faint" />{" "}
                   <Link href={`/offers/${r.to_offer_id}`} className="font-medium hover:underline">{name(r.to_offer_id)}</Link>
                   <div className="mt-0.5"><Badge tone="muted">{r.label}</Badge></div>
                   {r.rule && <div className="mt-1 text-[11px] text-muted">{r.rule}</div>}
                 </li>
               ))}
-              {!inc.length && !out.length && <li className="px-5 py-4 text-sm text-muted">No routes defined.</li>}
+              {!inc.length && !out.length && <li className="px-6 py-4 text-sm text-muted">No routes defined.</li>}
             </ul>
           </Card>
         </div>
@@ -177,7 +177,7 @@ export default async function OfferPage({ params }: PageProps<"/offers/[id]">) {
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 px-5 py-2.5">
+    <div className="flex items-baseline justify-between gap-4 px-6 py-2.5">
       <dt className="text-xs text-muted">{label}</dt>
       <dd className="text-right text-[13px] capitalize text-text">{children}</dd>
     </div>

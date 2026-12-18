@@ -19,13 +19,19 @@ export function TaskRow({ t, showOwner = true, compact }: { t: TaskView; showOwn
     <li>
       <Link
         href={`/tasks/${t.id}`}
-        className={cn("group flex items-start gap-3 px-5 py-3 transition-colors hover:bg-canvas/70", compact && "py-2.5")}
+        className={cn("group flex items-start gap-3 transition-colors hover:bg-accent-soft/40", compact ? "px-5 py-3" : "px-6 py-3.5")}
       >
-        <span className="mt-0.5 w-[58px] shrink-0 font-mono text-[11px] text-faint">{t.key}</span>
+        <span className={cn("mt-0.5 shrink-0 font-mono", compact ? "w-[48px]" : "w-[58px]", "text-[11px] font-medium text-plan/80")}>{t.key}</span>
         <span className="min-w-0 flex-1">
-          <span className={cn("block text-sm leading-snug text-text group-hover:text-ink", finished && "text-muted line-through decoration-line-strong")}>
+          <span className={cn("block text-[14px] font-medium leading-snug text-ink group-hover:text-accent", finished && "text-muted line-through decoration-line-strong")}>
             {t.title}
           </span>
+          {compact && (
+            <span className="mt-1 flex flex-wrap items-center gap-1.5">
+              <StateBadge state={t.state} waiting={t.waiting} />
+              {!finished && <span className={cn("text-[11px]", due.tone === "danger" ? "font-medium text-danger" : due.tone === "warn" ? "text-warn" : "text-faint")}>{due.label}</span>}
+            </span>
+          )}
           {!compact && (
             <span className="mt-1.5 flex flex-wrap items-center gap-1.5">
               <StateBadge state={t.state} waiting={t.waiting} />
@@ -41,8 +47,7 @@ export function TaskRow({ t, showOwner = true, compact }: { t: TaskView; showOwn
             </span>
           )}
         </span>
-        {compact && <StateBadge state={t.state} waiting={t.waiting} />}
-        {!finished && (
+        {!compact && !finished && (
           <span
             className={cn(
               "shrink-0 whitespace-nowrap pt-0.5 text-xs",
@@ -65,7 +70,7 @@ export function TaskRow({ t, showOwner = true, compact }: { t: TaskView; showOwn
 export function TaskList({ tasks, empty, showOwner, compact }: { tasks: TaskView[]; empty?: React.ReactNode; showOwner?: boolean; compact?: boolean }) {
   if (!tasks.length) return <div className="px-5 py-8 text-center text-sm text-muted">{empty ?? "Nothing here."}</div>;
   return (
-    <ul className="divide-y divide-line">
+    <ul className="divide-y divide-line border-t border-line">
       {tasks.map((t) => (
         <TaskRow key={t.id} t={t} showOwner={showOwner} compact={compact} />
       ))}
@@ -75,9 +80,9 @@ export function TaskList({ tasks, empty, showOwner, compact }: { tasks: TaskView
 
 export function ProgressBar({ value, tone = "accent", className }: { value: number; tone?: "accent" | "good" | "warn" | "danger"; className?: string }) {
   const pctv = Math.max(0, Math.min(1, value)) * 100;
-  const color = { accent: "bg-accent", good: "bg-good", warn: "bg-warn", danger: "bg-danger" }[tone];
+  const color = { accent: "bg-brand", good: "bg-good", warn: "bg-warn", danger: "bg-danger" }[tone];
   return (
-    <div className={cn("h-1.5 w-full overflow-hidden rounded-full bg-canvas", className)} role="progressbar" aria-valuenow={Math.round(pctv)} aria-valuemin={0} aria-valuemax={100}>
+    <div className={cn("h-2 w-full overflow-hidden rounded-full bg-[#efedf8]", className)} role="progressbar" aria-valuenow={Math.round(pctv)} aria-valuemin={0} aria-valuemax={100}>
       <div className={cn("h-full rounded-full", color)} style={{ width: `${pctv}%` }} />
     </div>
   );

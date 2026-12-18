@@ -59,7 +59,7 @@ export function MfaFlow({ mode }: { mode: "enroll" | "verify" }) {
             <li>Open Google Authenticator, 1Password, Authy or similar.</li>
             <li>Scan this code, then enter the 6 digits it shows.</li>
           </ol>
-          <div className="flex justify-center rounded-lg border border-line bg-white p-3">
+          <div className="flex justify-center rounded-2xl border border-line bg-white p-4 shadow-[var(--shadow-card)]">
             {/* Supabase returns the QR code as an SVG data URL. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={enroll.qr} alt="QR code for your authenticator app" width={180} height={180} />
@@ -70,7 +70,7 @@ export function MfaFlow({ mode }: { mode: "enroll" | "verify" }) {
           </details>
         </div>
       )}
-      {!enroll && !factorId && !error && <div className="skeleton h-10 rounded-lg" />}
+      {!enroll && !factorId && !error && <div className="skeleton h-11 rounded-xl" />}
       <Field label="6-digit code" htmlFor="code">
         <input
           id="code"

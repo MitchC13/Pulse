@@ -61,7 +61,7 @@ export default async function ScenarioPage({ params, searchParams }: PageProps<"
               </Field>
               <SubmitButton size="sm">Save snapshot</SubmitButton>
             </ActionForm>
-            <ul className="divide-y divide-line text-[13px]">
+            <ul className="divide-y divide-line border-t border-line text-[13px]">
               {(snaps ?? []).map((s) => (
                 <li key={s.id} className="flex justify-between gap-3 py-2">
                   <span className="font-medium">{s.label}</span>

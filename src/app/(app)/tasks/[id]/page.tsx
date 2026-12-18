@@ -59,7 +59,7 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
             {!t.required && <Badge tone="muted">Optional</Badge>}
             {t.priority !== "normal" && <Badge tone={t.priority === "critical" ? "danger" : t.priority === "high" ? "warn" : "muted"}>{t.priority}</Badge>}
           </div>
-          <h1 className="text-[20px] font-semibold leading-snug tracking-tight text-text">{t.title}</h1>
+          <h1 className="mt-1 text-[26px] font-extrabold leading-tight tracking-[-0.03em] text-ink sm:text-[32px]">{t.title}</h1>
         </div>
       </div>
 
@@ -78,7 +78,7 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
             <div className="p-5">
               <StateControls id={t.id} state={t.state} waiting={t.waiting} canEdit={canEdit} evidence={t.evidence} />
               {t.evidence && (
-                <div className="mt-4 rounded-lg border border-line bg-canvas/60 px-4 py-3">
+                <div className="mt-4 rounded-2xl border border-line bg-[#f8f7fe] px-6 py-4">
                   <div className="text-[11px] font-medium uppercase tracking-wide text-faint">Evidence</div>
                   <p className="mt-1 whitespace-pre-wrap text-sm text-text">{linkify(t.evidence)}</p>
                 </div>
@@ -103,9 +103,9 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
 
           <Card>
             <CardHeader title="Discussion" subtitle={`${comments?.length ?? 0} ${comments?.length === 1 ? "comment" : "comments"}`} />
-            <ul className="divide-y divide-line">
+            <ul className="divide-y divide-line border-t border-line">
               {(comments ?? []).map((c) => (
-                <li key={c.id} className="flex gap-3 px-5 py-3.5">
+                <li key={c.id} className="flex gap-3 px-6 py-3.5">
                   <Avatar name={personName(c.author_person_id)} size={26} />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline gap-2 text-xs">
@@ -120,7 +120,7 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
             <div className="border-t border-line p-5">
               <ActionForm action={addComment} resetOnSuccess>
                 <input type="hidden" name="task_id" value={t.id} />
-                <textarea name="body" rows={3} required maxLength={4000} placeholder="Add an update, decision or question…" className="block w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-sm placeholder:text-faint focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20" />
+                <textarea name="body" rows={3} required maxLength={4000} placeholder="Add an update, decision or question…" className="block w-full rounded-2xl border border-line-strong bg-surface px-4 py-3 text-sm placeholder:text-faint focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/15" />
                 <div className="flex justify-end">
                   <SubmitButton size="sm" pendingLabel="Posting…">Comment</SubmitButton>
                 </div>
@@ -131,7 +131,7 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
 
         <div className="space-y-6">
           <Card>
-            <dl className="divide-y divide-line text-sm">
+            <dl className="divide-y divide-line border-t border-line text-sm">
               <Meta label="Owner">
                 <span className="inline-flex items-center gap-2">
                   <Avatar name={t.owner?.name} size={20} /> {t.owner?.name ?? "Unassigned"}
@@ -155,9 +155,9 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
           <Card>
             <CardHeader title={<span className="inline-flex items-center gap-1.5"><ArrowUpRight size={14} className="text-faint" /> Depends on</span>} subtitle="Must finish before this can start." />
             {t.deps.length ? (
-              <ul className="divide-y divide-line">
+              <ul className="divide-y divide-line border-t border-line">
                 {t.deps.map((d) => (
-                  <li key={d.id} className="flex items-center gap-2 px-5 py-2.5">
+                  <li key={d.id} className="flex items-center gap-2 px-6 py-2.5">
                     <Link href={`/tasks/${d.id}`} className="min-w-0 flex-1 text-[13px] hover:underline">
                       <span className="mr-1.5 font-mono text-[11px] text-faint">{d.key}</span>
                       <span className={cn((d.state === "done" || d.state === "cancelled") && "text-muted line-through")}>{d.title}</span>
@@ -177,14 +177,14 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
                 ))}
               </ul>
             ) : (
-              <p className="px-5 py-4 text-sm text-muted">No dependencies.</p>
+              <p className="px-6 py-4 text-sm text-muted">No dependencies.</p>
             )}
             {canEdit && (
-              <div className="border-t border-line px-5 py-3">
+              <div className="border-t border-line px-6 py-3">
                 <ActionForm action={addDependency} resetOnSuccess className="space-y-2">
                   <input type="hidden" name="task_id" value={t.id} />
                   <div className="flex gap-2">
-                    <input name="depends_on" placeholder="Task ID, e.g. Q1-004" required className="block h-8 w-full rounded-lg border border-line-strong px-2.5 text-xs uppercase placeholder:normal-case placeholder:text-faint focus:border-accent focus:outline-none" list="task-keys" />
+                    <input name="depends_on" placeholder="Task ID, e.g. Q1-004" required className="block h-9 w-full rounded-full border border-line-strong px-3.5 text-xs uppercase placeholder:normal-case placeholder:text-faint focus:border-accent focus:outline-none" list="task-keys" />
                     <SubmitButton size="sm" variant="secondary" pendingLabel="…">Add</SubmitButton>
                   </div>
                   <datalist id="task-keys">
@@ -205,7 +205,7 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
 
           <Card>
             <CardHeader title="History" subtitle="Append-only. Every change is recorded." />
-            <ul className="max-h-96 space-y-3 overflow-y-auto px-5 py-4">
+            <ul className="max-h-96 space-y-3 overflow-y-auto px-6 py-4">
               {(activity ?? []).map((a) => (
                 <li key={a.id} className="text-xs">
                   <div className="text-faint">{dateTime(a.created_at)}</div>
@@ -225,7 +225,7 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
 
 function Meta({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 px-5 py-2.5">
+    <div className="flex items-baseline justify-between gap-4 px-6 py-2.5">
       <dt className="shrink-0 text-xs text-muted">{label}</dt>
       <dd className="min-w-0 text-right text-[13px] text-text">{children}</dd>
     </div>

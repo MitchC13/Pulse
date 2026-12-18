@@ -1,3 +1,4 @@
+import { Bell } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireMember } from "@/lib/auth";
@@ -18,6 +19,7 @@ export default async function NotificationsPage() {
   return (
     <>
       <PageHeader
+        icon={<Bell />}
         title="Notifications"
         subtitle="Only real transitions: assigned to you, unblocked, blocked, approval requested or decided."
         actions={
@@ -32,9 +34,9 @@ export default async function NotificationsPage() {
         {list.length === 0 ? (
           <Empty title="You're all caught up">You&apos;ll hear about it here when work is assigned to you or something you&apos;re waiting on finishes.</Empty>
         ) : (
-          <ul className="divide-y divide-line">
+          <ul className="divide-y divide-line border-t border-line">
             {list.map((n) => (
-              <li key={n.id} className={cn("flex items-start gap-3 px-5 py-3.5", !n.read_at && "bg-accent-soft/30")}>
+              <li key={n.id} className={cn("flex items-start gap-3 px-6 py-3.5", !n.read_at && "bg-accent-soft/30")}>
                 <span className={cn("mt-1.5 size-2 shrink-0 rounded-full", n.read_at ? "bg-transparent" : "bg-accent")} />
                 <div className="min-w-0 flex-1">
                   {n.link ? <Link href={n.link} className="text-sm font-medium text-text hover:underline">{n.title}</Link> : <span className="text-sm font-medium">{n.title}</span>}

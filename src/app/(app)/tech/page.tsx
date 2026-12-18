@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Circle, Lock } from "lucide-react";
+import { Circle, Cpu, Lock } from "lucide-react";
 import { requireMember } from "@/lib/auth";
 import { getPeople } from "@/lib/data";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -18,6 +18,7 @@ export default async function TechPage() {
   return (
     <>
       <PageHeader
+        icon={<Cpu />}
         title="Tech & Integrations"
         subtitle="Every outside system PULSE will read from, with what has to be true before it's connected. Nothing is connected yet, and nothing is simulated."
       />

@@ -1,3 +1,4 @@
+import { CalendarRange } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireMember } from "@/lib/auth";
@@ -38,6 +39,7 @@ export default async function RoadmapPage() {
   return (
     <>
       <PageHeader
+        icon={<CalendarRange />}
         title="Q1 2027 Roadmap"
         subtitle="Projects, milestones and the dependency chain. Milestone progress is computed from required tasks; nothing is ticked by hand."
       />
@@ -111,7 +113,7 @@ export default async function RoadmapPage() {
           const atRisk = req.some((t) => t.required && t.due_date && m.due_date && t.due_date > m.due_date && t.state !== "done");
           return (
             <Card key={m.id} className="flex flex-col">
-              <div className="border-b border-line px-5 py-4">
+              <div className="border-b border-line px-6 py-4">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-mono text-xs text-faint">{m.key}</span>
                   <span className="flex items-center gap-1.5">
@@ -130,10 +132,10 @@ export default async function RoadmapPage() {
                   {me.is_founder && (
                     <details className="relative">
                       <summary className="cursor-pointer list-none text-accent hover:underline">Move date</summary>
-                      <div className="absolute right-0 z-10 mt-1 w-64 rounded-lg border border-line bg-surface p-3 shadow-[var(--shadow-pop)]">
+                      <div className="absolute right-0 z-10 mt-1 w-64 rounded-2xl border border-line bg-surface p-4 shadow-[var(--shadow-pop)]">
                         <ActionForm action={updateMilestoneDate} className="space-y-2">
                           <input type="hidden" name="id" value={m.id} />
-                          <input type="date" name="due_date" defaultValue={m.due_date ?? ""} required className="block w-full rounded-lg border border-line-strong px-2 py-1.5 text-sm" />
+                          <input type="date" name="due_date" defaultValue={m.due_date ?? ""} required className="block w-full rounded-xl border border-line-strong px-3 py-2 text-sm" />
                           <p className="text-[11px] text-faint">Recorded in the audit history. Task dates don&apos;t move automatically.</p>
                           <SubmitButton size="sm" className="w-full">Save date</SubmitButton>
                         </ActionForm>
@@ -155,7 +157,7 @@ export default async function RoadmapPage() {
       {unscheduled.length > 0 && (
         <Card className="mt-6">
           <CardHeader title="Unscheduled" subtitle="Tasks without a due date don't appear on the timeline." />
-          <ul className="divide-y divide-line">{unscheduled.map((t) => <MiniTask key={t.id} t={t} />)}</ul>
+          <ul className="divide-y divide-line border-t border-line">{unscheduled.map((t) => <MiniTask key={t.id} t={t} />)}</ul>
         </Card>
       )}
     </>
@@ -165,7 +167,7 @@ export default async function RoadmapPage() {
 function MiniTask({ t }: { t: TaskView }) {
   return (
     <li>
-      <Link href={`/tasks/${t.id}`} className="flex items-center gap-2 px-5 py-2 hover:bg-canvas/70">
+      <Link href={`/tasks/${t.id}`} className="flex items-center gap-2 px-6 py-2 hover:bg-canvas/70">
         <span className="w-12 shrink-0 font-mono text-[10px] text-faint">{t.key}</span>
         <span className={cn("min-w-0 flex-1 truncate text-[12px]", t.state === "done" && "text-muted line-through", !t.required && "italic text-muted")}>{t.title}</span>
         <span className="shrink-0 text-[11px] text-faint">{t.owner?.name}</span>

@@ -1,3 +1,4 @@
+import { Package } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { requireMember } from "@/lib/auth";
@@ -15,6 +16,7 @@ export default async function OffersPage() {
   return (
     <>
       <PageHeader
+        icon={<Package />}
         title="Offer catalog"
         subtitle="Every product across the group, with dated price versions. Prices change only through approval; sold contracts keep their booked price."
       />
@@ -32,24 +34,24 @@ export default async function OffersPage() {
           return (
             <section key={b.id}>
               <div className="mb-3 flex items-center gap-2">
-                <span className="size-2.5 rounded-full" style={{ background: BUSINESS_COLOR[b.id] }} />
-                <h2 className="text-sm font-semibold text-text">{b.name}</h2>
+                <span className="size-3 rounded-full ring-4 ring-white" style={{ background: BUSINESS_COLOR[b.id] }} />
+                <h2 className="text-[17px] font-bold tracking-tight text-ink">{b.name}</h2>
                 {b.role_summary && <span className="truncate text-xs text-faint">· {b.role_summary}</span>}
               </div>
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {list.map((o) => {
                   const shown = o.current ?? o.latest;
                   return (
                     <Link key={o.id} href={`/offers/${o.id}`} className="group">
-                      <Card className="h-full p-5 transition-shadow group-hover:shadow-[var(--shadow-pop)]">
+                      <Card deco className="h-full p-6 transition duration-200 group-hover:-translate-y-0.5 group-hover:shadow-[var(--shadow-pop)]">
                         <div className="flex items-start justify-between gap-3">
                           <div className="min-w-0">
-                            <div className="font-mono text-[10px] text-faint">{o.id}</div>
-                            <h3 className="mt-0.5 text-sm font-semibold text-text">{o.name}</h3>
+                            <div className="eyebrow text-plan/80">{o.id}</div>
+                            <h3 className="mt-1.5 text-[15px] font-bold leading-snug text-ink group-hover:text-accent">{o.name}</h3>
                           </div>
-                          <span className="h-6 w-1 shrink-0 rounded-full" style={{ background: BUSINESS_COLOR[o.business_id] }} />
+                          <span className="mt-1 size-2.5 shrink-0 rounded-full" style={{ background: BUSINESS_COLOR[o.business_id] }} />
                         </div>
-                        <div className="mt-4 text-lg font-semibold tabular tracking-tight text-text">{priceText(shown)}</div>
+                        <div className="mt-5 text-[26px] font-extrabold tabular tracking-[-0.035em] text-ink">{priceText(shown)}</div>
                         <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
                           {shown && <VersionStatus status={shown.approval_status} />}
                           {shown && <span>v{shown.version} · from {shortDate(shown.effective_date)}</span>}

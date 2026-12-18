@@ -39,7 +39,7 @@ export function StateControls({ id, state, waiting, canEdit, evidence }: { id: s
       </div>
       {waiting && <p className="text-xs text-warn">Start and Done unlock automatically when its dependencies finish.</p>}
       {mode === "done" && (
-        <ActionForm action={changeTaskState} onDone={() => setMode(null)} className="rounded-lg border border-good/25 bg-good-soft/40 p-4">
+        <ActionForm action={changeTaskState} onDone={() => setMode(null)} className="rounded-2xl border border-good/25 bg-good-soft/40 p-5">
           <input type="hidden" name="id" value={id} />
           <input type="hidden" name="state" value="done" />
           <Field label="Evidence" htmlFor="evidence" hint="A link, file name or short note that proves it's done. Required.">
@@ -52,7 +52,7 @@ export function StateControls({ id, state, waiting, canEdit, evidence }: { id: s
         </ActionForm>
       )}
       {mode === "blocked" && (
-        <ActionForm action={changeTaskState} onDone={() => setMode(null)} className="rounded-lg border border-danger/25 bg-danger-soft/40 p-4">
+        <ActionForm action={changeTaskState} onDone={() => setMode(null)} className="rounded-2xl border border-danger/25 bg-danger-soft/40 p-5">
           <input type="hidden" name="id" value={id} />
           <input type="hidden" name="state" value="blocked" />
           <Field label="What's blocking it?" htmlFor="blocked_reason" hint="Founders are notified.">
