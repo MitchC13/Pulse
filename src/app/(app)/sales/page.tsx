@@ -4,7 +4,9 @@ import { requireMember } from "@/lib/auth";
 import { funnelMetrics, getCrm } from "@/lib/crm";
 import { OPEN_STAGES, PIPELINES, STAGE, keysOf } from "@/lib/crm-labels";
 import { pct } from "@/lib/format";
-import { ButtonLink, Card, CardHeader, Empty, PageHeader, Segmented, Stat, buttonClass, cn, inputClass } from "@/components/ui";
+import { ButtonLink, Card, CardHeader, Empty, Notice, PageHeader, Segmented, Stat, buttonClass, cn, inputClass } from "@/components/ui";
+import { getAttributionOptions } from "@/lib/ops";
+import Link from "next/link";
 import { DealCard, money } from "@/components/crm-bits";
 
 export const metadata: Metadata = { title: "Sales" };
@@ -14,16 +16,22 @@ export default async function SalesPage({ searchParams }: PageProps<"/sales">) {
   const sp = await searchParams;
   const get = (k: string) => (typeof sp[k] === "string" ? (sp[k] as string) : "");
   const pipeline = keysOf(PIPELINES).includes(get("pipeline") as keyof typeof PIPELINES) ? get("pipeline") : "";
-  const scope = get("scope") === "mine" || (!me.is_founder && get("scope") !== "all") ? "mine" : "all";
+  // Deals credited to a campaign, workshop, partner or event (links from those pages).
+  const ATTR = ["campaign", "workshop", "partner", "event"] as const;
+  const attrKey = ATTR.find((k) => /^[0-9a-f-]{36}$/.test(get(k)));
+  const attrId = attrKey ? get(attrKey) : "";
+  const scope = get("scope") === "mine" || (!me.is_founder && !attrKey && get("scope") !== "all") ? "mine" : "all";
   const owner = me.is_founder ? get("owner") : "";
   const view = get("view") === "closed" ? "closed" : "board";
 
-  const crm = await getCrm();
+  const [crm, attrOptions] = await Promise.all([getCrm(), attrKey ? getAttributionOptions() : null]);
+  const attrLabel = attrKey && attrOptions ? attrOptions[`${attrKey}s`].find((x) => x.id === attrId)?.label ?? "a record you can't see" : "";
   const canSell = ["founder", "sales", "member_success", "marketing"].includes(me.role);
   let deals = crm.opportunities;
   if (pipeline) deals = deals.filter((o) => o.pipeline === pipeline);
   if (scope === "mine") deals = deals.filter((o) => o.owner_person_id === me.person_id);
   if (owner) deals = deals.filter((o) => o.owner_person_id === owner);
+  if (attrKey) deals = deals.filter((o) => o[`${attrKey}_id`] === attrId);
 
   const m = funnelMetrics(deals, crm.heldIds);
   const wonIds = new Set(deals.filter((o) => o.stage === "won").map((o) => o.id));
@@ -37,7 +45,7 @@ export default async function SalesPage({ searchParams }: PageProps<"/sales">) {
 
   const href = (patch: Record<string, string>) => {
     const p = new URLSearchParams();
-    const merged = { pipeline, scope, owner, view, ...patch };
+    const merged: Record<string, string> = { pipeline, scope, owner, view, ...(attrKey ? { [attrKey]: attrId } : {}), ...patch };
     for (const [k, v] of Object.entries(merged)) {
       if (!v || (k === "view" && v === "board")) continue;
       if (k === "scope" && ((me.is_founder && v === "all") || (!me.is_founder && v === "mine"))) continue;
@@ -65,6 +73,13 @@ export default async function SalesPage({ searchParams }: PageProps<"/sales">) {
           )
         }
       />
+      {attrKey && (
+        <div className="mb-5">
+          <Notice tone="accent" title={`Deals credited to the ${attrKey}: ${attrLabel}`}>
+            Only deals whose source is set to this {attrKey} are shown. <Link href={href({ [attrKey]: "" })} className="font-semibold underline">Show all deals</Link>
+          </Notice>
+        </div>
+      )}
 
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Open deals" value={m.open} icon={<UsersRound size={17} />} tile="blue" sub={`${money(m.pipelineValue)} quoted${m.unpriced ? ` · ${m.unpriced} without a quote` : ""}`} />

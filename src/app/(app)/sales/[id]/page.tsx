@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getAttributionOptions } from "@/lib/ops";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BriefcaseBusiness, CalendarClock, Check, HandCoins, Trophy, X } from "lucide-react";
@@ -23,7 +24,7 @@ export default async function DealPage({ params, searchParams }: PageProps<"/sal
   const { id } = await params;
   const justWon = (await searchParams).won === "1";
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const [d, graph] = await Promise.all([getOpportunityDetail(id), getWorkGraph()]);
+  const [d, graph, attribution] = await Promise.all([getOpportunityDetail(id), getWorkGraph(), getAttributionOptions()]);
   if (!d) notFound();
   const o = d.opportunity;
   const canEdit = me.is_founder || o.owner_person_id === me.person_id;
@@ -239,7 +240,7 @@ export default async function DealPage({ params, searchParams }: PageProps<"/sal
               {canEdit && open ? (
                 <ActionForm action={updateOpportunity} className="space-y-5">
                   {base}
-                  <DealFields o={o} offers={d.offers} people={d.people} isFounder={me.is_founder} meId={me.person_id} contacts={d.contacts} />
+                  <DealFields o={o} offers={d.offers} people={d.people} isFounder={me.is_founder} meId={me.person_id} contacts={d.contacts} attribution={attribution} />
                   <div className="flex justify-end">
                     <SubmitButton>Save</SubmitButton>
                   </div>
@@ -250,6 +251,24 @@ export default async function DealPage({ params, searchParams }: PageProps<"/sal
                   <Figure label="Quoted" value={o.quoted_amount === null ? "Not quoted" : money(o.quoted_amount, o.currency)} small />
                   <Figure label="Lead source" value={`${SOURCES[o.source]}${o.source_detail ? ` · ${o.source_detail}` : ""}`} small />
                   <Figure label="Contact" value={d.contacts.find((c) => c.id === o.contact_id)?.full_name ?? "—"} small />
+                  {(() => {
+                    const credits = [
+                      o.campaign_id && { href: `/marketing/campaigns/${o.campaign_id}`, label: attribution.campaigns.find((x) => x.id === o.campaign_id)?.label ?? "Campaign" },
+                      o.workshop_id && { href: `/marketing?tab=workshops`, label: attribution.workshops.find((x) => x.id === o.workshop_id)?.label ?? "Workshop" },
+                      o.partner_id && { href: `/partners/${o.partner_id}`, label: attribution.partners.find((x) => x.id === o.partner_id)?.label ?? "Partner" },
+                      o.event_id && { href: `/events/${o.event_id}`, label: attribution.events.find((x) => x.id === o.event_id)?.label ?? "Event" },
+                    ].filter((x): x is { href: string; label: string } => !!x);
+                    return credits.length ? (
+                      <div className="min-w-0">
+                        <div className="text-xs font-semibold text-faint">Came from</div>
+                        <div className="mt-0.5 text-sm text-ink">
+                          {credits.map((c, i) => (
+                            <span key={c.href}>{i > 0 && " · "}<Link href={c.href} className="hover:text-accent hover:underline">{c.label}</Link></span>
+                          ))}
+                        </div>
+                      </div>
+                    ) : null;
+                  })()}
                   {o.next_step && <Figure label="Next step" value={`${o.next_step}${o.next_step_due ? ` · by ${shortDate(o.next_step_due)}` : ""}`} small />}
                 </dl>
               )}

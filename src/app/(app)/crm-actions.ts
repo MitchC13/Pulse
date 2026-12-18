@@ -247,13 +247,17 @@ function dealFields(fd: FormData) {
         next_step: optStr(fd, "next_step"),
         next_step_due: optDate(fd, "next_step_due"),
       }),
+    // Where the deal came from. Only sent by the deal form; the database checks the records exist.
+    attribution: fd.has("attr_present")
+      ? { campaign_id: optUuid(fd, "campaign_id"), workshop_id: optUuid(fd, "workshop_id"), partner_id: optUuid(fd, "partner_id"), event_id: optUuid(fd, "event_id") }
+      : {},
   };
 }
 
 export async function createOpportunity(_: ActionResult, fd: FormData): Promise<ActionResult> {
   const { me, error: denied } = await sellerOrFail();
   if (denied) return denied;
-  const { quoted, parsed } = dealFields(fd);
+  const { quoted, parsed, attribution } = dealFields(fd);
   if (!parsed.success) return fail(parsed.error.issues[0].message);
   if (!quoted.ok) return fail("The quoted amount isn't a number.");
   const supabase = await supabaseServer();
@@ -285,6 +289,7 @@ export async function createOpportunity(_: ActionResult, fd: FormData): Promise<
     .from("pulse_opportunities")
     .insert({
       ...parsed.data,
+      ...attribution,
       key,
       account_id: accountId,
       contact_id: optUuid(fd, "contact_id"),
@@ -305,10 +310,10 @@ export async function updateOpportunity(_: ActionResult, fd: FormData): Promise<
   const id = uuid.safeParse(str(fd, "id"));
   const version = Number(str(fd, "version"));
   if (!id.success || !Number.isInteger(version)) return fail("Invalid request.");
-  const { quoted, parsed } = dealFields(fd);
+  const { quoted, parsed, attribution } = dealFields(fd);
   if (!parsed.success) return fail(parsed.error.issues[0].message);
   if (!quoted.ok) return fail("The quoted amount isn't a number.");
-  const patch: Record<string, unknown> = { ...parsed.data, quoted_amount: quoted.value, contact_id: optUuid(fd, "contact_id") };
+  const patch: Record<string, unknown> = { ...parsed.data, ...attribution, quoted_amount: quoted.value, contact_id: optUuid(fd, "contact_id") };
   if (me.is_founder && fd.has("owner_person_id")) patch.owner_person_id = optUuid(fd, "owner_person_id");
   return writeDeal(id.data, version, patch);
 }

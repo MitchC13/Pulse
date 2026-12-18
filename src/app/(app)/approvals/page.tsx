@@ -62,7 +62,7 @@ export default async function ApprovalsPage() {
                     <span className="text-xs text-faint">Requested by {who(a.requested_by)} · {dateTime(a.requested_at)} · expires {shortDate(a.expires_at.slice(0, 10))}</span>
                   </div>
                   <h3 className="mt-2 text-[15px] font-semibold text-text">{a.title}</h3>
-                  <Diff payload={a.payload} old={a.old_values} />
+                  <Diff kind={a.kind} payload={a.payload} old={a.old_values} extra={a.kind === "partner_agreement" ? <AgreementText id={String(a.payload.agreement_id ?? "")} partnerId={String(a.payload.partner_id ?? "")} /> : a.kind === "budget" ? <BudgetLink type={String(a.payload.entity_type)} id={String(a.payload.entity_id)} /> : null} />
                   {a.impact && <p className="mt-3 text-xs text-muted">{a.impact}</p>}
                 </div>
                 {me.is_founder ? (
@@ -118,33 +118,55 @@ export default async function ApprovalsPage() {
   );
 }
 
-function Diff({ payload, old }: { payload: Record<string, unknown>; old: Record<string, unknown> | null }) {
-  const rows: [string, unknown, unknown][] = [
-    ["Price", old?.price_usd, payload.price_usd],
-    ["Billing", old?.billing, payload.billing],
-    ["Effective", old?.effective_date, payload.effective_date],
-    ["Version", old?.version, payload.version],
-  ];
-  const fmt = (k: string, v: unknown) => (v === null || v === undefined ? "—" : k === "Price" ? usd(Number(v), { cents: Number(v) % 1 !== 0 }) : k === "Effective" ? shortDate(String(v)) : String(v).replace("_", " "));
+type Fmt = "money" | "date" | "rate" | "text";
+const DIFF_ROWS: Record<string, [string, string, Fmt][]> = {
+  offer_price_version: [["Price", "price_usd", "money"], ["Billing", "billing", "text"], ["Effective", "effective_date", "date"], ["Version", "version", "text"]],
+  budget: [["Amount", "amount", "money"], ["Per", "period", "text"], ["Effective", "effective_date", "date"]],
+  partner_agreement: [
+    ["Model", "model", "text"], ["Money flow", "settlement", "text"], ["Commission", "commission_rate", "rate"], ["Bulk price", "bulk_price", "money"],
+    ["Effective", "effective_date", "date"], ["Ends", "end_date", "date"], ["Version", "version", "text"],
+  ],
+};
+const WORDS: Record<string, string> = { monthly: "month", total: "whole campaign / event", co_sell: "co-sell commission", bulk: "bulk price", none: "none" };
+
+function Diff({ kind, payload, old, extra }: { kind: string; payload: Record<string, unknown>; old: Record<string, unknown> | null; extra?: React.ReactNode }) {
+  const spec = DIFF_ROWS[kind];
+  if (!spec) return null;
+  const currency = (row: Record<string, unknown> | null) => String(row?.currency ?? payload.currency ?? "USD");
+  const fmt = (f: Fmt, v: unknown, row: Record<string, unknown> | null) => {
+    if (v === null || v === undefined || v === "") return "—";
+    if (f === "money") return kind === "offer_price_version" ? usd(Number(v), { cents: Number(v) % 1 !== 0 }) : money(Number(v), currency(row));
+    if (f === "date") return shortDate(String(v));
+    if (f === "rate") return `${Math.round(Number(v) * 1000) / 10}%`;
+    return WORDS[String(v)] ?? String(v).replaceAll("_", " ");
+  };
   return (
-    <table className="mt-3 w-full max-w-md text-[13px]">
-      <thead>
-        <tr className="text-left text-[11px] uppercase tracking-wide text-faint">
-          <th className="py-1 font-medium"></th>
-          <th className="py-1 font-medium">{old ? "Current" : ""}</th>
-          <th className="py-1 font-medium">Requested</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map(([k, a, b]) => (
-          <tr key={k}>
-            <td className="py-1 pr-3 text-muted">{k}</td>
-            <td className="py-1 pr-3 tabular text-muted">{old ? fmt(k, a) : ""}</td>
-            <td className={`py-1 tabular font-medium ${old && fmt(k, a) !== fmt(k, b) ? "text-accent" : "text-text"}`}>{fmt(k, b)}</td>
+    <>
+      {kind !== "offer_price_version" && <div className="mt-2 text-xs text-muted">{kind === "budget" ? `For ${String(payload.entity_type)} “${String(payload.name ?? "")}”` : `With ${String(payload.partner ?? "")}`}</div>}
+      <table className="mt-3 w-full max-w-md text-[13px]">
+        <thead>
+          <tr className="text-left text-[11px] uppercase tracking-wide text-faint">
+            <th className="py-1 font-medium"></th>
+            <th className="py-1 font-medium">{old ? "Current" : ""}</th>
+            <th className="py-1 font-medium">Requested</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {spec.map(([label, key, f]) => {
+            const a = old ? fmt(f, old[key], old) : "";
+            const b = fmt(f, payload[key], payload);
+            return (
+              <tr key={key}>
+                <td className="py-1 pr-3 text-muted">{label}</td>
+                <td className="py-1 pr-3 tabular text-muted">{a}</td>
+                <td className={`py-1 tabular font-medium ${old && a !== b ? "text-accent" : "text-text"}`}>{b}</td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+      {extra}
+    </>
   );
 }
 
@@ -200,4 +222,27 @@ async function PaymentsToConfirm() {
       )}
     </Card>
   );
+}
+
+/** The plain-words terms a founder is approving, read from the agreement itself. */
+async function AgreementText({ id, partnerId }: { id: string; partnerId: string }) {
+  if (!/^[0-9a-f-]{36}$/.test(id)) return null;
+  const supabase = await supabaseServer();
+  const { data } = await supabase.from("pulse_partner_agreements").select("terms_summary,document_url").eq("id", id).maybeSingle();
+  if (!data) return null;
+  return (
+    <div className="mt-3 max-w-xl rounded-xl border border-line bg-canvas/50 p-3 text-[13px] text-text">
+      <div className="mb-1 text-[11px] font-medium uppercase tracking-wide text-faint">Terms</div>
+      <p className="whitespace-pre-wrap">{data.terms_summary}</p>
+      <div className="mt-2 text-xs">
+        <Link href={`/partners/${partnerId}`} className="text-accent hover:underline">Open partner</Link>
+        {data.document_url && <> · <a href={data.document_url} target="_blank" rel="noreferrer" className="text-accent hover:underline">Document</a></>}
+      </div>
+    </div>
+  );
+}
+
+function BudgetLink({ type, id }: { type: string; id: string }) {
+  const href = type === "campaign" ? `/marketing/campaigns/${id}` : type === "event" ? `/events/${id}` : null;
+  return href ? <Link href={href} className="mt-2 inline-block text-xs text-accent hover:underline">Open the {type}</Link> : null;
 }

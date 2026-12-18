@@ -9,7 +9,7 @@ import {
 import { PulseMark } from "./brand";
 import { cn } from "./ui";
 
-type Item = { href: string; label: string; icon: React.ComponentType<{ size?: number; className?: string }>; badge?: number; later?: boolean };
+type Item = { href: string; label: string; icon: React.ComponentType<{ size?: number; className?: string }>; badge?: number };
 
 export function AppNav({
   name, roleLabel, isFounder, unread, pendingApprovals, planLabel,
@@ -36,10 +36,10 @@ export function AppNav({
         { href: "/offers", label: "Offers", icon: Package },
         { href: "/customers", label: "Customers", icon: UsersRound },
         { href: "/sales", label: "Sales", icon: BriefcaseBusiness },
-        { href: "/marketing", label: "Marketing", icon: Megaphone, later: true },
+        { href: "/marketing", label: "Marketing", icon: Megaphone },
         { href: "/delivery", label: "Delivery", icon: Wrench },
-        { href: "/partners", label: "Partners", icon: Handshake, later: true },
-        { href: "/events", label: "Events", icon: PartyPopper, later: true },
+        { href: "/partners", label: "Partners", icon: Handshake },
+        { href: "/events", label: "Events", icon: PartyPopper },
       ],
     },
     {
@@ -48,7 +48,7 @@ export function AppNav({
         ...(isFounder ? [{ href: "/finance", label: "Finance", icon: CircleDollarSign }] : []),
         { href: "/people", label: "People", icon: Users },
         { href: "/tech", label: "Tech & Integrations", icon: Cpu },
-        { href: "/reports", label: "Reports", icon: ChartNoAxesCombined, later: true },
+        { href: "/reports", label: "Reports", icon: ChartNoAxesCombined },
       ],
     },
   ];
@@ -93,7 +93,6 @@ export function AppNav({
                         <Icon size={14} />
                       </span>
                       <span className="flex-1 truncate">{it.label}</span>
-                      {it.later && <span className="rounded-full bg-[#f0eff7] px-1.5 py-0.5 text-[9.5px] font-semibold uppercase tracking-wide text-faint">Soon</span>}
                       {!!it.badge && <span className="bg-brand min-w-5 rounded-full px-1.5 text-center text-[11px] font-bold leading-5 text-white">{it.badge}</span>}
                     </Link>
                   </li>

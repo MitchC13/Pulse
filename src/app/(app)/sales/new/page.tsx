@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Plus } from "lucide-react";
 import { requireMember } from "@/lib/auth";
 import { getCrm } from "@/lib/crm";
+import { getAttributionOptions } from "@/lib/ops";
 import { KINDS, keysOf } from "@/lib/crm-labels";
 import { ButtonLink, Card, Field, Notice, PageHeader, inputClass } from "@/components/ui";
 import { ActionForm, SubmitButton } from "@/components/action-form";
@@ -14,7 +15,7 @@ export default async function NewDealPage({ searchParams }: PageProps<"/sales/ne
   const me = await requireMember();
   const sp = await searchParams;
   const preAccount = typeof sp.account === "string" ? sp.account : "";
-  const crm = await getCrm();
+  const [crm, attribution] = await Promise.all([getCrm(), getAttributionOptions()]);
   const canSell = ["founder", "sales", "member_success", "marketing"].includes(me.role);
   // Deals can be added to customers you can edit (yours, or any if you're a founder).
   const accounts = crm.accounts.filter(
@@ -69,6 +70,7 @@ export default async function NewDealPage({ searchParams }: PageProps<"/sales/ne
               isFounder={me.is_founder}
               meId={me.person_id}
               contacts={pre ? crm.contacts.filter((c) => c.account_id === pre.id) : []}
+              attribution={attribution}
             />
             <div className="flex justify-end gap-2">
               <ButtonLink href={pre ? `/customers/${pre.id}?tab=deals` : "/sales"}>Cancel</ButtonLink>

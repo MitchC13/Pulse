@@ -58,6 +58,10 @@ export interface Opportunity {
   next_step_due: string | null;
   lost_reason: string | null;
   closed_at: string | null;
+  campaign_id?: string | null;
+  workshop_id?: string | null;
+  partner_id?: string | null;
+  event_id?: string | null;
   created_by: string | null;
   created_at: string;
   updated_at: string;

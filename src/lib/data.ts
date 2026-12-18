@@ -56,6 +56,10 @@ export interface Task {
   account_id: string | null;
   engagement_id: string | null;
   step_kind: string | null;
+  partner_id?: string | null;
+  campaign_id?: string | null;
+  event_id?: string | null;
+  tool_id?: string | null;
 }
 export interface Dep {
   task_id: string;

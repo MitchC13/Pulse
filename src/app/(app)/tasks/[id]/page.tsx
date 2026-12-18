@@ -40,6 +40,23 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
     // The customer this task serves (onboarding). Null if there's none or you can't see that customer.
     t.account_id ? supabase.from("pulse_accounts").select("id,name").eq("id", t.account_id).maybeSingle() : Promise.resolve({ data: null }),
   ]);
+  // The partner, campaign, event or tool this task belongs to.
+  const links = (
+    await Promise.all(
+      (
+        [
+          ["Partner", "pulse_partners", "name", t.partner_id, (x: string) => `/partners/${x}`],
+          ["Campaign", "pulse_campaigns", "name", t.campaign_id, (x: string) => `/marketing/campaigns/${x}`],
+          ["Event", "pulse_events", "name", t.event_id, (x: string) => `/events/${x}`],
+          ["Tool", "pulse_tools", "name", t.tool_id, (x: string) => `/tech/${x}`],
+        ] as const
+      ).map(async ([label, table, col, ref, href]) => {
+        if (!ref) return null;
+        const { data } = await supabase.from(table).select(col).eq("id", ref).maybeSingle();
+        return { label, name: (data as Record<string, string> | null)?.[col] ?? "Restricted", href: href(ref) };
+      }),
+    )
+  ).filter((x): x is { label: "Partner" | "Campaign" | "Event" | "Tool"; name: string; href: string } => !!x);
   const personName = (pid: string | null) => people.find((p) => p.id === pid)?.name ?? "System";
   const canEdit = me.is_founder || t.owner_person_id === me.person_id;
   const chain = blockingChain(t);
@@ -150,6 +167,9 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
               {t.account_id && (
                 <Meta label="Customer">{account ? <Link href={`/customers/${account.id}?tab=delivery`} className="hover:underline">{account.name}</Link> : "Restricted"}</Meta>
               )}
+              {links.map((l) => (
+                <Meta key={l.label} label={l.label}><Link href={l.href} className="hover:underline">{l.name}</Link></Meta>
+              ))}
               <Meta label="Offer">{offer ? <Link href={`/offers/${offer.id}`} className="hover:underline">{offer.name}</Link> : "—"}</Meta>
               <Meta label="Estimate">{t.estimate_hours ? `${t.estimate_hours} h` : "—"}</Meta>
               <Meta label="Source">{t.source ?? "—"}</Meta>

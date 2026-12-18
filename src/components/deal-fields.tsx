@@ -4,12 +4,15 @@ import { PIPELINES, SOURCES, keysOf } from "@/lib/crm-labels";
 import type { Person } from "@/lib/data";
 import type { Contact, Opportunity } from "@/lib/crm";
 
+type Opt = { id: string; label: string };
+export type AttributionChoices = { campaigns: Opt[]; workshops: Opt[]; partners: Opt[]; events: Opt[] };
+
 type OfferLite = { id: string; name: string; business_id: string; current: { price_usd: number | null } | null; latest: { price_usd: number | null; approval_status: string } | null };
 
 /** Deal fields shared by "New deal" and the deal page. Conquer (mortgage) offers are never offered here. */
 export function DealFields({
-  o, offers, people, isFounder, meId, contacts,
-}: { o?: Opportunity; offers: OfferLite[]; people: Person[]; isFounder: boolean; meId: string; contacts: Contact[] }) {
+  o, offers, people, isFounder, meId, contacts, attribution,
+}: { o?: Opportunity; offers: OfferLite[]; people: Person[]; isFounder: boolean; meId: string; contacts: Contact[]; attribution?: AttributionChoices }) {
   const k = (s: string) => `${o?.id ?? "new"}-${s}`;
   const sellable = offers.filter((x) => x.business_id !== "CONQUER");
   const price = (x: OfferLite) => {
@@ -69,6 +72,31 @@ export function DealFields({
           </select>
         </Field>
       </div>
+      {attribution && (
+        <fieldset className="rounded-2xl border border-line p-4">
+          <legend className="px-1 text-xs font-semibold text-muted">Where it came from (optional)</legend>
+          <input type="hidden" name="attr_present" value="1" />
+          <div className="grid gap-4 sm:grid-cols-2">
+            {(
+              [
+                ["campaign_id", "Campaign", attribution.campaigns, o?.campaign_id],
+                ["workshop_id", "Workshop", attribution.workshops, o?.workshop_id],
+                ["partner_id", "Partner", attribution.partners, o?.partner_id],
+                ["event_id", "Event", attribution.events, o?.event_id],
+              ] as const
+            ).map(([name, label, list, value]) => (
+              <Field key={name} label={label} htmlFor={k(name)}>
+                <select id={k(name)} name={name} defaultValue={value ?? ""} className={inputClass} disabled={list.length === 0}>
+                  <option value="">{list.length ? "None" : `No ${label.toLowerCase()}s yet`}</option>
+                  {list.map((x) => (
+                    <option key={x.id} value={x.id}>{x.label}</option>
+                  ))}
+                </select>
+              </Field>
+            ))}
+          </div>
+        </fieldset>
+      )}
       <div className="grid gap-4 sm:grid-cols-[1fr_180px]">
         <Field label="Next step" htmlFor={k("next")}>
           <input id={k("next")} name="next_step" maxLength={500} defaultValue={o?.next_step ?? ""} className={inputClass} placeholder="e.g. Send workshop replay" />
