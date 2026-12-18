@@ -7,6 +7,11 @@ import { dateTime, shortDate, usd } from "@/lib/format";
 import { Badge, Card, CardHeader, Empty, Field, Notice, PageHeader, inputClass } from "@/components/ui";
 import { ActionForm } from "@/components/action-form";
 import { decideApproval } from "../actions";
+import { decidePayment } from "../crm-actions";
+import { getCrm } from "@/lib/crm";
+import { PAYMENT_METHODS } from "@/lib/crm-labels";
+import { money } from "@/components/crm-bits";
+import Link from "next/link";
 
 export const metadata: Metadata = { title: "Approvals" };
 
@@ -41,6 +46,7 @@ export default async function ApprovalsPage() {
             : "Requests you've made. Founders decide; you're notified of the outcome."
         }
       />
+      {me.is_founder && <PaymentsToConfirm />}
       <Card className="mb-6">
         <CardHeader title="Waiting for a decision" subtitle={`${pending.length} pending`} />
         {pending.length === 0 ? (
@@ -139,5 +145,59 @@ function Diff({ payload, old }: { payload: Record<string, unknown>; old: Record<
         ))}
       </tbody>
     </table>
+  );
+}
+
+/** Payments sales recorded; they count only once a founder (with two-factor sign-in) confirms them. */
+async function PaymentsToConfirm() {
+  const crm = await getCrm();
+  const rows = crm.collections.filter((c) => c.status === "unconfirmed").sort((a, b) => a.created_at.localeCompare(b.created_at));
+  return (
+    <Card className="mb-6" id="payments">
+      <CardHeader title="Payments to confirm" subtitle={rows.length ? `${rows.length} recorded by sales. Check them against the processor or bank before confirming.` : "Recorded payments land here."} />
+      {rows.length === 0 ? (
+        <Empty title="Nothing to confirm" />
+      ) : (
+        <ul className="divide-y divide-line border-t border-line">
+          {rows.map((c) => {
+            const a = crm.accountById.get(c.account_id);
+            const e = c.engagement_id ? crm.engagements.find((x) => x.id === c.engagement_id) : null;
+            return (
+              <li key={c.id} className="grid gap-5 px-6 py-5 lg:grid-cols-[1fr_340px]">
+                <div className="min-w-0">
+                  <div className="tabular text-2xl font-extrabold tracking-[-0.03em] text-ink">{money(c.amount, c.currency)}</div>
+                  <div className="mt-1 text-sm text-text">
+                    {a ? <Link href={`/customers/${a.id}?tab=money`} className="font-semibold hover:text-accent">{a.name}</Link> : "Customer"}
+                    {e && <> · {crm.offerById.get(e.offer_id)?.name ?? e.offer_id} (sold for {money(e.sold_amount, e.currency)})</>}
+                  </div>
+                  <div className="mt-1 text-xs text-faint">
+                    Received {shortDate(c.received_on)} · {c.method ? PAYMENT_METHODS[c.method] : "—"}
+                    {c.reference ? ` · ref ${c.reference}` : ""} · entered by {c.entered_by ? crm.personById.get(c.entered_by)?.name ?? "—" : "—"} {dateTime(c.created_at)}
+                  </div>
+                  {c.note && <p className="mt-2 text-xs text-muted">“{c.note}”</p>}
+                </div>
+                <div className="rounded-2xl border border-line bg-[#f8f7fe] p-5">
+                  <ActionForm action={decidePayment} className="space-y-3">
+                    <input type="hidden" name="id" value={c.id} />
+                    <Field label="Note" htmlFor={`pnote-${c.id}`} hint="Required when rejecting.">
+                      <input id={`pnote-${c.id}`} name="note" className={inputClass} />
+                    </Field>
+                    <div className="flex gap-2">
+                      <button name="decision" value="reject" className="h-10 flex-1 rounded-full border border-line-strong bg-surface text-sm font-semibold text-danger hover:bg-danger-soft">
+                        Reject
+                      </button>
+                      <button name="decision" value="confirm" className="h-10 flex-1 rounded-full bg-brand glow text-sm font-semibold text-white hover:opacity-95">
+                        Confirm
+                      </button>
+                    </div>
+                  </ActionForm>
+                  <p className="mt-2 text-[11px] text-faint">Confirming also completes the customer&apos;s “payment received” onboarding step. Nothing is posted to accounting.</p>
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </Card>
   );
 }

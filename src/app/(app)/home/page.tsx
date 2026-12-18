@@ -27,7 +27,8 @@ export default async function HomePage({ searchParams }: PageProps<"/home">) {
   // Others waiting on me: open tasks elsewhere that list one of my unfinished tasks as a dependency.
   const othersWaiting = tasks.filter((t) => open(t) && t.owner_person_id !== me.person_id && t.openDeps.some((d) => d.owner_person_id === me.person_id));
 
-  const required = tasks.filter((t) => t.required && t.state !== "cancelled");
+  // Q1 build progress: the roadmap's required tasks. Customer onboarding tasks (created by wins) are delivery work, not build work.
+  const required = tasks.filter((t) => t.required && t.state !== "cancelled" && !t.engagement_id);
   const q1Done = required.filter((t) => t.state === "done").length;
 
   const base = scenarios.find((s) => s.kind === "base");

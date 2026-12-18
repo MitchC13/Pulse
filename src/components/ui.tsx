@@ -225,3 +225,22 @@ export function Field({ label, hint, children, htmlFor }: { label: string; hint?
 
 export const inputClass =
   "block w-full rounded-xl border border-line-strong bg-surface px-3.5 py-2.5 text-sm text-text placeholder:text-faint focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/15 disabled:bg-canvas";
+
+/** Pill-style switcher of links (filters, tabs). */
+export function Segmented({ items, label }: { items: { label: string; href: string; active: boolean; count?: number }[]; label?: string }) {
+  return (
+    <nav aria-label={label} className="inline-flex max-w-full overflow-x-auto rounded-full border border-line bg-[#efedf8] p-1">
+      {items.map((i) => (
+        <Link
+          key={i.label}
+          href={i.href}
+          aria-current={i.active ? "page" : undefined}
+          className={cn("whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition-all", i.active ? "bg-surface text-ink shadow-[var(--shadow-card)]" : "text-muted hover:text-ink")}
+        >
+          {i.label}
+          {i.count !== undefined && <span className="ml-1.5 tabular text-faint">{i.count}</span>}
+        </Link>
+      ))}
+    </nav>
+  );
+}

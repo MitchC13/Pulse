@@ -34,10 +34,10 @@ export function AppNav({
       items: [
         { href: "/ecosystem", label: "Ecosystem", icon: Network },
         { href: "/offers", label: "Offers", icon: Package },
-        { href: "/customers", label: "Customers", icon: UsersRound, later: true },
-        { href: "/sales", label: "Sales", icon: BriefcaseBusiness, later: true },
+        { href: "/customers", label: "Customers", icon: UsersRound },
+        { href: "/sales", label: "Sales", icon: BriefcaseBusiness },
         { href: "/marketing", label: "Marketing", icon: Megaphone, later: true },
-        { href: "/delivery", label: "Delivery", icon: Wrench, later: true },
+        { href: "/delivery", label: "Delivery", icon: Wrench },
         { href: "/partners", label: "Partners", icon: Handshake, later: true },
         { href: "/events", label: "Events", icon: PartyPopper, later: true },
       ],

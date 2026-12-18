@@ -7,25 +7,10 @@ import { requireFounder, requireMember } from "@/lib/auth";
 import { supabaseServer } from "@/lib/supabase/server";
 import { CALC_VERSION, computeScenario, type Assumptions, type MonthDrivers } from "@/lib/finance/engine";
 import type { ActionResult } from "@/components/action-form";
+import { dbMessage, done, fail, optStr, str } from "@/lib/action-helpers";
 
 // Every action re-checks identity here; the database enforces the same rules again (RLS + triggers).
 
-const fail = (message: string): ActionResult => ({ ok: false, message });
-const done = (message?: string): ActionResult => {
-  revalidatePath("/", "layout");
-  return { ok: true, message };
-};
-function dbMessage(e: { message?: string; code?: string } | null): string {
-  if (!e) return "Something went wrong.";
-  if (e.code === "42501") return e.message?.includes("row-level security") ? "You don't have permission to do that." : (e.message ?? "Not allowed.");
-  if (e.code === "23505") return "That already exists.";
-  return e.message ?? "Something went wrong.";
-}
-const str = (fd: FormData, k: string) => {
-  const v = fd.get(k);
-  return typeof v === "string" ? v.trim() : "";
-};
-const optStr = (fd: FormData, k: string) => str(fd, k) || null;
 
 // ---------------------------------------------------------------- tasks
 

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { CheckCheck, Plus } from "lucide-react";
 import { requireMember } from "@/lib/auth";
 import { getWorkGraph, type TaskView } from "@/lib/data";
-import { ButtonLink, Card, PageHeader, STATE_META, cn, inputClass, type TaskState } from "@/components/ui";
+import { ButtonLink, Card, PageHeader, STATE_META, Segmented, cn, inputClass, type TaskState } from "@/components/ui";
 import { TaskList, TaskRow, byUrgency } from "@/components/task-bits";
 
 export const metadata: Metadata = { title: "My Work" };
@@ -163,22 +163,5 @@ export default async function WorkPage({ searchParams }: PageProps<"/work">) {
         </div>
       )}
     </>
-  );
-}
-
-function Segmented({ items }: { items: { label: string; href: string; active: boolean }[] }) {
-  return (
-    <div className="inline-flex rounded-full border border-line bg-[#efedf8] p-1">
-      {items.map((i) => (
-        <Link
-          key={i.label}
-          href={i.href}
-          aria-current={i.active ? "page" : undefined}
-          className={cn("rounded-full px-3 py-1.5 text-xs font-semibold transition-all", i.active ? "bg-surface text-ink shadow-[var(--shadow-card)]" : "text-muted hover:text-ink")}
-        >
-          {i.label}
-        </Link>
-      ))}
-    </div>
   );
 }

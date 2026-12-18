@@ -53,6 +53,9 @@ export interface Task {
   completed_at: string | null;
   updated_at: string;
   version: number;
+  account_id: string | null;
+  engagement_id: string | null;
+  step_kind: string | null;
 }
 export interface Dep {
   task_id: string;
@@ -214,10 +217,14 @@ export const getUnreadCount = cache(async () => {
   return count ?? 0;
 });
 
+/** Founder badge: pending approvals plus payments waiting to be confirmed. */
 export const getPendingApprovalCount = cache(async () => {
   const s = await supabaseServer();
-  const { count } = await s.from("pulse_approvals").select("id", { count: "exact", head: true }).eq("status", "pending");
-  return count ?? 0;
+  const [a, p] = await Promise.all([
+    s.from("pulse_approvals").select("id", { count: "exact", head: true }).eq("status", "pending"),
+    s.from("pulse_collections").select("id", { count: "exact", head: true }).eq("status", "unconfirmed"),
+  ]);
+  return (a.count ?? 0) + (p.count ?? 0);
 });
 
 export interface KpiTarget {

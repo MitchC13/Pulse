@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
     },
   },
   poweredByHeader: false,
+  // Customer spreadsheet imports send up to 5,000 rows in one request.
+  experimental: { serverActions: { bodySizeLimit: "4mb" } },
 };
 
 export default nextConfig;

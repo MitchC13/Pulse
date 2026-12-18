@@ -33,10 +33,12 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
   const t = byId.get(id);
   if (!t) notFound();
   const supabase = await supabaseServer();
-  const [{ data: comments }, { data: activity }, { offers }] = await Promise.all([
+  const [{ data: comments }, { data: activity }, { offers }, { data: account }] = await Promise.all([
     supabase.from("pulse_task_comments").select("id,body,created_at,author_person_id").eq("task_id", id).order("created_at"),
     supabase.from("pulse_activity").select("id,action,old_values,new_values,created_at,actor_person_id").eq("entity_type", "task").eq("entity_id", id).order("created_at", { ascending: false }).limit(40),
     getOffers(),
+    // The customer this task serves (onboarding). Null if there's none or you can't see that customer.
+    t.account_id ? supabase.from("pulse_accounts").select("id,name").eq("id", t.account_id).maybeSingle() : Promise.resolve({ data: null }),
   ]);
   const personName = (pid: string | null) => people.find((p) => p.id === pid)?.name ?? "System";
   const canEdit = me.is_founder || t.owner_person_id === me.person_id;
@@ -145,6 +147,9 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
               </Meta>
               <Meta label="Project">{t.project ? <Link href={`/work?scope=all&project=${t.project.id}`} className="hover:underline">{t.project.name}</Link> : "—"}</Meta>
               <Meta label="Milestone">{t.milestone ? <Link href="/roadmap" className="hover:underline">{t.milestone.key} · {t.milestone.name}</Link> : "—"}</Meta>
+              {t.account_id && (
+                <Meta label="Customer">{account ? <Link href={`/customers/${account.id}?tab=delivery`} className="hover:underline">{account.name}</Link> : "Restricted"}</Meta>
+              )}
               <Meta label="Offer">{offer ? <Link href={`/offers/${offer.id}`} className="hover:underline">{offer.name}</Link> : "—"}</Meta>
               <Meta label="Estimate">{t.estimate_hours ? `${t.estimate_hours} h` : "—"}</Meta>
               <Meta label="Source">{t.source ?? "—"}</Meta>

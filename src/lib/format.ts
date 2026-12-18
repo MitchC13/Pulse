@@ -59,3 +59,34 @@ export function relativeDue(due: string | null, today = todayISO()) {
   if (d <= 7) return { label: `Due in ${d}d`, tone: "warn" as const };
   return { label: shortDate(due), tone: "muted" as const };
 }
+
+function zoneParts(d: Date, tz = TZ) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit",
+  }).formatToParts(d);
+  const get = (t: string) => Number(parts.find((p) => p.type === t)?.value);
+  return { y: get("year"), mo: get("month"), d: get("day"), h: get("hour"), mi: get("minute"), s: get("second") };
+}
+
+/** A `datetime-local` value ("2026-01-20T14:30"), read as business-timezone wall time, to a UTC ISO string. */
+export function zonedToUtcISO(local: string, tz = TZ): string | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(local);
+  if (!m) return null;
+  const guess = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
+  // Two passes handle the hour around a daylight-saving change.
+  let t = guess;
+  for (let i = 0; i < 2; i++) {
+    const p = zoneParts(new Date(t), tz);
+    const asUtc = Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi, p.s);
+    t = t - (asUtc - guess);
+  }
+  return new Date(t).toISOString();
+}
+
+/** A UTC ISO time as a `datetime-local` value in the business timezone. */
+export function utcToZonedInput(iso: string | null | undefined, tz = TZ): string {
+  if (!iso) return "";
+  const p = zoneParts(new Date(iso), tz);
+  const z = (v: number) => String(v).padStart(2, "0");
+  return `${p.y}-${z(p.mo)}-${z(p.d)}T${z(p.h)}:${z(p.mi)}`;
+}
