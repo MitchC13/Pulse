@@ -2,7 +2,15 @@ import Link from "next/link";
 import { Link2 } from "lucide-react";
 import type { TaskView } from "@/lib/data";
 import { relativeDue } from "@/lib/format";
-import { Avatar, Badge, BusinessBadge, StateBadge, cn } from "./ui";
+import { Avatar, Badge, BusinessBadge, FounderOnlyBadge, StateBadge, cn } from "./ui";
+
+/** "Waiting on Q1-004, and 1 founder-only step": never names a task the reader can't see. */
+export function waitingLabel(t: TaskView) {
+  const parts = t.openDeps.map((d) => d.key ?? d.title.slice(0, 24));
+  const hidden = t.hiddenBlockers?.open ?? 0;
+  if (hidden) parts.push(`${hidden} founder-only ${hidden === 1 ? "step" : "steps"}`);
+  return parts.join(", ");
+}
 
 const PRIORITY: Record<TaskView["priority"], { label: string; tone: "danger" | "warn" | "muted" } | null> = {
   critical: { label: "Critical", tone: "danger" },
@@ -38,9 +46,10 @@ export function TaskRow({ t, showOwner = true, compact }: { t: TaskView; showOwn
               {p && <Badge tone={p.tone}>{p.label}</Badge>}
               <BusinessBadge id={t.business_id ?? t.project?.business_id} />
               {t.milestone && <Badge tone="muted">{t.milestone.key}</Badge>}
+              {t.restricted && <FounderOnlyBadge />}
               {t.waiting && (
                 <span className="inline-flex items-center gap-1 text-[11px] text-warn">
-                  <Link2 size={12} /> Waiting on {t.openDeps.map((d) => d.key).join(", ")}
+                  <Link2 size={12} /> Waiting on {waitingLabel(t)}
                 </span>
               )}
               {t.state === "blocked" && t.blocked_reason && <span className="truncate text-[11px] text-danger">{t.blocked_reason}</span>}

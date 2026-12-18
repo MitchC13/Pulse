@@ -4,8 +4,8 @@ import Link from "next/link";
 import { requireMember } from "@/lib/auth";
 import { getWorkGraph, milestoneProgress, type TaskView } from "@/lib/data";
 import { daysBetween, shortDate, todayISO } from "@/lib/format";
-import { BUSINESS_COLOR, Badge, Card, CardHeader, PageHeader, StateBadge, cn } from "@/components/ui";
-import { ProgressBar } from "@/components/task-bits";
+import { BUSINESS_COLOR, Badge, Card, CardHeader, FounderOnlyBadge, PageHeader, StateBadge, cn } from "@/components/ui";
+import { ProgressBar, waitingLabel } from "@/components/task-bits";
 import { ActionForm, SubmitButton } from "@/components/action-form";
 import { updateMilestoneDate } from "../actions";
 
@@ -33,7 +33,11 @@ export default async function RoadmapPage() {
   const months: string[] = [];
   for (let d = from.slice(0, 7) + "-01"; d <= to; d = addMonths(d, 1)) if (d >= from) months.push(d);
 
-  const lanes = projects.map((p) => ({ p, tasks: tasks.filter((t) => t.project_id === p.id && t.due_date) }));
+  const lanes: { p: { id: string; name: string; business_id: string | null }; href: string; tasks: TaskView[] }[] = projects
+    .map((p) => ({ p, href: `/work?scope=all&project=${p.id}`, tasks: tasks.filter((t) => t.projectIds.includes(p.id) && t.due_date) }))
+    .filter((l) => l.tasks.length > 0);
+  const loose = tasks.filter((t) => t.projectIds.length === 0 && t.due_date);
+  if (loose.length) lanes.push({ p: { id: "none", name: "No project yet", business_id: null }, href: "/work?scope=all", tasks: loose });
   const unscheduled = tasks.filter((t) => !t.due_date);
 
   return (
@@ -71,9 +75,9 @@ export default async function RoadmapPage() {
                   </div>
                 )}
               </div>
-              {lanes.map(({ p, tasks: lt }) => (
+              {lanes.map(({ p, href, tasks: lt }) => (
                 <div key={p.id} className="flex h-11 items-center border-b border-line/70 last:border-0">
-                  <Link href={`/work?scope=all&project=${p.id}`} className="flex w-48 shrink-0 items-center gap-2 pr-3 text-[12px] text-text hover:underline">
+                  <Link href={href} className="flex w-48 shrink-0 items-center gap-2 pr-3 text-[12px] text-text hover:underline">
                     <span className="size-2 shrink-0 rounded-full" style={{ background: BUSINESS_COLOR[p.business_id ?? "SHARED"] }} />
                     <span className="truncate">{p.name}</span>
                   </Link>
@@ -82,7 +86,7 @@ export default async function RoadmapPage() {
                       <Link
                         key={t.id}
                         href={`/tasks/${t.id}`}
-                        title={`${t.key} · ${t.title}\n${shortDate(t.due_date)} · ${t.owner?.name ?? "Unassigned"} · ${t.waiting ? "waiting on " + t.openDeps.map((d) => d.key).join(", ") : t.state.replace("_", " ")}`}
+                        title={`${t.key} · ${t.title}\n${shortDate(t.due_date)} · ${t.owner?.name ?? "Unassigned"} · ${t.waiting ? "waiting on " + waitingLabel(t) : t.state.replace("_", " ")}`}
                         className={cn(
                           "absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 transition-transform hover:scale-150",
                           STATE_DOT[t.state],
@@ -108,8 +112,8 @@ export default async function RoadmapPage() {
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {milestones.map((m) => {
-          const p = milestoneProgress(tasks, m.id);
-          const req = tasks.filter((t) => t.milestone_id === m.id).sort((a, b) => (a.due_date ?? "").localeCompare(b.due_date ?? ""));
+          const p = milestoneProgress(tasks, m);
+          const req = tasks.filter((t) => t.milestone_id === m.id || t.id === m.gate_task_id).sort((a, b) => (a.due_date ?? "").localeCompare(b.due_date ?? ""));
           const atRisk = req.some((t) => t.required && t.due_date && m.due_date && t.due_date > m.due_date && t.state !== "done");
           return (
             <Card key={m.id} className="flex flex-col">
@@ -169,6 +173,7 @@ function MiniTask({ t }: { t: TaskView }) {
     <li>
       <Link href={`/tasks/${t.id}`} className="flex items-center gap-2 px-6 py-2 hover:bg-canvas/70">
         <span className="w-12 shrink-0 font-mono text-[10px] text-faint">{t.key}</span>
+        {t.restricted && <FounderOnlyBadge />}
         <span className={cn("min-w-0 flex-1 truncate text-[12px]", t.state === "done" && "text-muted line-through", !t.required && "italic text-muted")}>{t.title}</span>
         <span className="shrink-0 text-[11px] text-faint">{t.owner?.name}</span>
         <StateBadge state={t.state} waiting={t.waiting} />

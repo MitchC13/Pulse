@@ -9,7 +9,7 @@ import { getWorkshops, type Agreement, type Partner } from "@/lib/ops";
 import { AGREEMENT_MODEL, AGREEMENT_STATUS, FIT_CRITERIA, PARTNER_KINDS, PARTNER_STATUS, SETTLEMENT, fitScore, keys } from "@/lib/ops-labels";
 import { supabaseServer } from "@/lib/supabase/server";
 import { dateTime, shortDate, todayISO } from "@/lib/format";
-import { Badge, Card, CardHeader, Empty, Field, Notice, PageHeader, inputClass } from "@/components/ui";
+import { Badge, Card, CardHeader, Empty, Field, FounderOnlyBadge, Notice, PageHeader, inputClass } from "@/components/ui";
 import { ActionForm, SubmitButton } from "@/components/action-form";
 import { KeyValue, PersonOptions, money } from "@/components/crm-bits";
 import { CreditedDeals, LabelBadge, LinkedTasks, Options, hidden, n } from "@/components/ops-bits";
@@ -56,7 +56,7 @@ export default async function PartnerPage({ params }: PageProps<"/partners/[id]"
         icon={<Handshake />}
         title={p.name}
         subtitle={`${PARTNER_KINDS[p.kind as keyof typeof PARTNER_KINDS] ?? p.kind} · owned by ${who(p.owner_person_id)}${p.contact_name ? ` · contact ${p.contact_name}` : ""}`}
-        actions={<span className="flex items-center gap-2"><LabelBadge map={PARTNER_STATUS} value={p.status} /><LabelBadge map={AGREEMENT_STATUS} value={p.agreement_status} /></span>}
+        actions={<span className="flex items-center gap-2">{p.restricted && <FounderOnlyBadge />}<LabelBadge map={PARTNER_STATUS} value={p.status} /><LabelBadge map={AGREEMENT_STATUS} value={p.agreement_status} /></span>}
       />
 
       <div className="grid grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1fr)_400px]">

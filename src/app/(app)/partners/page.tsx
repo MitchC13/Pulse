@@ -6,7 +6,7 @@ import { getPeople } from "@/lib/data";
 import { getAttributionCounts, getPartners } from "@/lib/ops";
 import { AGREEMENT_STATUS, PARTNER_FLOW, PARTNER_KINDS, PARTNER_STATUS, fitScore } from "@/lib/ops-labels";
 import { shortDate } from "@/lib/format";
-import { Avatar, Card, CardHeader, Empty, Field, Notice, PageHeader, Segmented, Stat, inputClass } from "@/components/ui";
+import { Avatar, Card, CardHeader, Empty, Field, FounderOnlyBadge, Notice, PageHeader, Segmented, Stat, inputClass } from "@/components/ui";
 import { ActionForm, SubmitButton } from "@/components/action-form";
 import { PersonOptions } from "@/components/crm-bits";
 import { DealCount, LabelBadge, Options, n } from "@/components/ops-bits";
@@ -79,6 +79,7 @@ export default async function PartnersPage({ searchParams }: PageProps<"/partner
                       <tr key={p.id}>
                         <td className="px-6 py-3">
                           <Link href={`/partners/${p.id}`} className="font-semibold text-text hover:text-accent">{p.name}</Link>
+                          {p.restricted && <span className="ml-2 align-middle"><FounderOnlyBadge /></span>}
                           <div className="text-xs text-muted">{PARTNER_KINDS[p.kind as keyof typeof PARTNER_KINDS] ?? p.kind}{p.pilot_start ? ` · pilot ${shortDate(p.pilot_start)}–${shortDate(p.pilot_end)}` : ""}</div>
                         </td>
                         <td className="px-3 py-3"><LabelBadge map={PARTNER_STATUS} value={p.status} /></td>

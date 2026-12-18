@@ -97,14 +97,23 @@ export function PlanBadge() {
   );
 }
 
-const businessTone: Record<string, Tone> = { TLD: "tld", AGENCY: "agency", CONQUER: "conquer", SHARED: "shared" };
-const businessShort: Record<string, string> = { TLD: "TLD", AGENCY: "Agency", CONQUER: "Conquer", SHARED: "Shared" };
+const businessTone: Record<string, Tone> = { TLD: "tld", AGENCY: "agency", CONQUER: "conquer", SHARED: "shared", BRAND: "shared" };
+const businessShort: Record<string, string> = { TLD: "TLD", AGENCY: "Agency", CONQUER: "Conquer", SHARED: "Shared", BRAND: "Brand" };
 export function BusinessBadge({ id }: { id: string | null | undefined }) {
   if (!id) return null;
   return <Badge tone={businessTone[id] ?? "neutral"}>{businessShort[id] ?? id}</Badge>;
 }
 
-export const BUSINESS_COLOR: Record<string, string> = { TLD: "#7c4ddb", AGENCY: "#12916a", CONQUER: "#2f6fe4", SHARED: "#64627e" };
+export const BUSINESS_COLOR: Record<string, string> = { TLD: "#7c4ddb", AGENCY: "#12916a", CONQUER: "#2f6fe4", SHARED: "#64627e", BRAND: "#b07a1e" };
+
+/** Marks a record only founders can see. */
+export function FounderOnlyBadge() {
+  return (
+    <Badge tone="plan" title="Only Mitch and Olivia (signed in with two-factor) can see this">
+      Founder-only
+    </Badge>
+  );
+}
 
 export type TaskState = "planned" | "in_progress" | "blocked" | "done" | "cancelled";
 export const STATE_META: Record<TaskState, { label: string; tone: Tone }> = {

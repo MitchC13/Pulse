@@ -25,12 +25,18 @@ export interface Project {
   status: string;
   description: string | null;
   sort: number;
+  start_date?: string | null;
+  target_date?: string | null;
 }
 export interface Milestone {
   id: string;
   key: string;
   name: string;
   due_date: string | null;
+  owner_person_id: string | null;
+  gate_task_id: string | null;
+  success_evidence: string | null;
+  status: string;
 }
 export interface Task {
   id: string;
@@ -60,6 +66,8 @@ export interface Task {
   campaign_id?: string | null;
   event_id?: string | null;
   tool_id?: string | null;
+  /** Founder-only. Only founders signed in with two-factor ever receive these rows. */
+  restricted: boolean;
 }
 export interface Dep {
   task_id: string;
@@ -75,6 +83,10 @@ export interface TaskView extends Task {
   openDeps: TaskView[];
   waiting: boolean;
   overdue: boolean;
+  /** Every project the task belongs to (its main project plus any shared ones). */
+  projectIds: string[];
+  /** Founder-only prerequisites the reader can't see: counts only, never titles. */
+  hiddenBlockers: { open: number; total: number } | null;
 }
 
 export const getPeople = cache(async (): Promise<Person[]> => {
@@ -86,13 +98,23 @@ export const getPeople = cache(async (): Promise<Person[]> => {
 /** The full connected work graph: tasks, dependencies, owners, projects and milestones. */
 export const getWorkGraph = cache(async () => {
   const s = await supabaseServer();
-  const [tasks, deps, projects, milestones, people] = await Promise.all([
+  const [tasks, deps, projects, milestones, people, members, hidden] = await Promise.all([
     s.from("pulse_tasks").select("*").order("due_date", { ascending: true, nullsFirst: false }).order("key"),
     s.from("pulse_task_dependencies").select("task_id,depends_on_id,kind"),
     s.from("pulse_projects").select("*").order("sort"),
-    s.from("pulse_milestones").select("id,key,name,due_date").order("due_date"),
+    s.from("pulse_milestones").select("id,key,name,due_date,owner_person_id,gate_task_id,success_evidence,status").order("due_date"),
     getPeople(),
+    s.from("pulse_project_tasks").select("project_id,task_id"),
+    s.rpc("pulse_restricted_blockers"),
   ]);
+  const hiddenByTask = new Map(
+    ((hidden.data ?? []) as { task_id: string; open_count: number; total_count: number }[]).map((h) => [h.task_id, { open: h.open_count, total: h.total_count }]),
+  );
+  const membership = new Map<string, Set<string>>();
+  for (const m of (members.data ?? []) as { project_id: string; task_id: string }[]) {
+    if (!membership.has(m.task_id)) membership.set(m.task_id, new Set());
+    membership.get(m.task_id)!.add(m.project_id);
+  }
   const today = todayISO();
   const personById = new Map(people.map((p) => [p.id, p]));
   const projectById = new Map(((projects.data ?? []) as Project[]).map((p) => [p.id, p]));
@@ -109,6 +131,8 @@ export const getWorkGraph = cache(async () => {
       openDeps: [],
       waiting: false,
       overdue: false,
+      projectIds: [...new Set([...(t.project_id ? [t.project_id] : []), ...(membership.get(t.id) ?? [])])],
+      hiddenBlockers: hiddenByTask.get(t.id) ?? null,
     });
   }
   for (const d of (deps.data ?? []) as Dep[]) {
@@ -121,7 +145,7 @@ export const getWorkGraph = cache(async () => {
   const depKinds = new Map(((deps.data ?? []) as Dep[]).map((d) => [`${d.task_id}:${d.depends_on_id}`, d.kind]));
   for (const v of views.values()) {
     v.openDeps = v.deps.filter((d) => d.state !== "done" && d.state !== "cancelled" && depKinds.get(`${v.id}:${d.id}`) !== "gate");
-    v.waiting = v.openDeps.length > 0 && v.state !== "done" && v.state !== "cancelled";
+    v.waiting = (v.openDeps.length > 0 || (v.hiddenBlockers?.open ?? 0) > 0) && v.state !== "done" && v.state !== "cancelled";
     v.overdue = !!v.due_date && v.due_date < today && v.state !== "done" && v.state !== "cancelled";
   }
   return {
@@ -135,8 +159,9 @@ export const getWorkGraph = cache(async () => {
 });
 
 /** Milestone progress derives from required tasks only (optional tasks never falsely block). */
-export function milestoneProgress(tasks: TaskView[], milestoneId: string) {
-  const req = tasks.filter((t) => t.milestone_id === milestoneId && t.required && t.state !== "cancelled");
+export function milestoneProgress(tasks: TaskView[], milestone: string | Pick<Milestone, "id" | "gate_task_id">) {
+  const m = typeof milestone === "string" ? { id: milestone, gate_task_id: null } : milestone;
+  const req = tasks.filter((t) => (t.milestone_id === m.id || t.id === m.gate_task_id) && t.required && t.state !== "cancelled");
   const done = req.filter((t) => t.state === "done").length;
   const blocked = req.filter((t) => t.state === "blocked").length;
   return { total: req.length, done, blocked, pct: req.length ? done / req.length : 0 };
@@ -212,7 +237,7 @@ export const getOffers = cache(async () => {
 export const getBusinesses = cache(async () => {
   const s = await supabaseServer();
   const { data } = await s.from("pulse_businesses").select("*").order("sort");
-  return (data ?? []) as { id: string; name: string; short_name: string; color: string; role_summary: string | null }[];
+  return (data ?? []) as { id: string; name: string; short_name: string; color: string; role_summary: string | null; kind: "business" | "reporting_container" }[];
 });
 
 export const getUnreadCount = cache(async () => {
@@ -240,9 +265,12 @@ export interface KpiTarget {
   visibility: "team" | "founder";
   owner_person_id: string | null;
   source: string;
+  business_id: string | null;
+  cadence: string | null;
+  definition: string | null;
 }
 export const getKpiTargets = cache(async () => {
   const s = await supabaseServer();
-  const { data } = await s.from("pulse_kpi_targets").select("metric_key,label,unit,period,target,visibility,owner_person_id,source");
+  const { data } = await s.from("pulse_kpi_targets").select("metric_key,label,unit,period,target,visibility,owner_person_id,source,business_id,cadence,definition");
   return ((data ?? []) as KpiTarget[]).map((k) => ({ ...k, target: k.target === null ? null : Number(k.target) }));
 });

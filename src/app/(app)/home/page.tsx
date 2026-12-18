@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, CalendarRange, CheckCheck, CircleAlert, Clock, Hourglass, Lock, Milestone, Sparkles, Target, TriangleAlert, Zap } from "lucide-react";
+import { ArrowRight, CheckCheck, CircleAlert, Eye, Hourglass, Lock, Milestone, Sparkles, Target, TriangleAlert, Zap } from "lucide-react";
 import { requireMember, ROLE_LABEL } from "@/lib/auth";
-import { getKpiTargets, getWorkGraph, milestoneProgress } from "@/lib/data";
+import { getKpiTargets, getPeople, getWorkGraph, milestoneProgress } from "@/lib/data";
+import { getPlan } from "@/lib/plan";
 import { getScenarios } from "@/lib/scenarios";
 import { computeScenario } from "@/lib/finance/engine";
-import { daysBetween, num, shortDate, todayISO, usd } from "@/lib/format";
-import { Badge, ButtonLink, Card, CardHeader, Notice, PageHeader, PlanBadge, Stat, Tile, cn } from "@/components/ui";
+import { daysBetween, shortDate, todayISO, usd } from "@/lib/format";
+import { ButtonLink, Card, CardHeader, Notice, PageHeader, PlanBadge, Segmented, Stat, Tile, cn } from "@/components/ui";
+import { PersonPlan } from "@/components/person-plan";
 import { ProgressBar, TaskList, byUrgency } from "@/components/task-bits";
 
 export const metadata: Metadata = { title: "Home" };
@@ -14,7 +16,13 @@ export const metadata: Metadata = { title: "Home" };
 export default async function HomePage({ searchParams }: PageProps<"/home">) {
   const me = await requireMember();
   const sp = await searchParams;
-  const [{ tasks, milestones }, kpis, scenarios] = await Promise.all([getWorkGraph(), getKpiTargets(), me.is_founder ? getScenarios() : Promise.resolve([])]);
+  const [{ tasks, milestones, projects }, kpis, scenarios, people, plan] = await Promise.all([
+    getWorkGraph(),
+    getKpiTargets(),
+    me.is_founder ? getScenarios() : Promise.resolve([]),
+    getPeople(),
+    getPlan(),
+  ]);
   const today = todayISO();
   const open = (t: (typeof tasks)[number]) => t.state !== "done" && t.state !== "cancelled";
 
@@ -34,9 +42,12 @@ export default async function HomePage({ searchParams }: PageProps<"/home">) {
   const base = scenarios.find((s) => s.kind === "base");
   const forecast = base ? computeScenario({ assumptions: base.assumptions, months: base.months }) : null;
 
-  const myKpis = kpis
-    .filter((k) => k.period === "2027-Q1" && k.visibility === "team" && (me.is_founder || k.owner_person_id === me.person_id))
-    .sort((a, b) => a.label.localeCompare(b.label));
+  // Founders can preview any team member's plan exactly as that person would see it (founder-only rows hidden).
+  const viewAs = me.is_founder && typeof sp.as === "string" ? people.find((p) => p.id === sp.as) ?? null : null;
+  const planPerson = viewAs ?? people.find((p) => p.id === me.person_id) ?? null;
+  const previewNonFounder = !!viewAs && viewAs.role !== "founder";
+  const planTasks = previewNonFounder ? tasks.filter((t) => !t.restricted) : tasks;
+  const previewOpen = viewAs ? planTasks.filter((t) => t.owner_person_id === viewAs.id && open(t)).sort(byUrgency) : [];
 
   const nextMilestone = milestones.find((m) => m.due_date && m.due_date >= today) ?? milestones[milestones.length - 1];
   const greeting = (() => {
@@ -179,7 +190,7 @@ export default async function HomePage({ searchParams }: PageProps<"/home">) {
             <CardHeader icon={<Milestone size={16} />} tile="blue" title="Milestones" subtitle="Progress counts required tasks only." action={<Link href="/roadmap" className="text-xs font-medium text-accent hover:underline">Roadmap</Link>} />
             <ul className="divide-y divide-line border-t border-line">
               {milestones.map((m) => {
-                const p = milestoneProgress(tasks, m.id);
+                const p = milestoneProgress(tasks, m);
                 const late = m.due_date && m.due_date < today && p.done < p.total;
                 return (
                   <li key={m.id} className={cn("px-6 py-3", m.id === nextMilestone?.id && "bg-accent-soft/50")}>
@@ -202,35 +213,43 @@ export default async function HomePage({ searchParams }: PageProps<"/home">) {
             </ul>
           </Card>
 
-          {myKpis.length > 0 && (
-            <Card>
-              <CardHeader icon={<CalendarRange size={16} />} tile="green" title={me.is_founder ? "Team targets · Q1" : `Your targets · Q1`} subtitle={`${ROLE_LABEL[me.role]} scorecard`} action={<PlanBadge />} />
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="text-left text-[11px] uppercase tracking-wide text-faint">
-                    <th className="px-6 py-2 font-medium">Metric</th>
-                    <th className="px-2 py-2 text-right font-medium">Target</th>
-                    <th className="px-6 py-2 text-right font-medium">Actual</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-line border-t border-line">
-                  {myKpis.map((k) => (
-                    <tr key={k.metric_key}>
-                      <td className="px-6 py-2 text-[13px]">{k.label}</td>
-                      <td className="px-2 py-2 text-right tabular text-[13px]">{k.unit === "usd" ? usd(k.target) : num(k.target)}</td>
-                      <td className="px-6 py-2 text-right">
-                        <Badge tone="muted" title="No source connected yet. Shown as unknown, never as zero.">
-                          <Clock size={10} /> Unknown
-                        </Badge>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </Card>
-          )}
         </div>
       </div>
+
+      {planPerson && (
+        <section id="plan" className="mt-12 scroll-mt-6">
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="text-[26px] font-extrabold tracking-[-0.03em] text-ink">{viewAs ? `${viewAs.name}'s Q1 plan` : "Your Q1 plan"}</h2>
+              <p className="mt-1 text-[14px] text-muted">
+                Responsibilities, targets and routines from the operating plan. Targets are a plan, never results.
+              </p>
+            </div>
+            {me.is_founder && (
+              <Segmented
+                label="View as"
+                items={people
+                  .filter((p) => p.status !== "inactive")
+                  .map((p) => ({ label: p.id === me.person_id ? "Me" : p.name, href: p.id === me.person_id ? "/home#plan" : `/home?as=${p.id}#plan`, active: p.id === planPerson.id }))}
+              />
+            )}
+          </div>
+          {viewAs && (
+            <div className="mb-6">
+              <Notice tone="accent" title={`Previewing ${viewAs.name}'s view`}>
+                <span className="inline-flex items-center gap-1.5"><Eye size={13} /> {previewNonFounder ? "Founder-only goals, targets, pipelines and tasks are hidden, exactly as they would be for them." : "Founders see everything."}</span>
+              </Notice>
+            </div>
+          )}
+          {viewAs && (
+            <Card className="mb-6">
+              <CardHeader icon={<CheckCheck size={16} />} tile="blue" title={`${viewAs.name}'s open tasks`} subtitle={`${previewOpen.length} open · most urgent first`} />
+              <TaskList tasks={previewOpen.slice(0, 8)} showOwner={false} empty="Nothing open." />
+            </Card>
+          )}
+          <PersonPlan person={planPerson} plan={plan} kpis={kpis} projects={projects} milestones={milestones} tasks={planTasks} asNonFounder={previewNonFounder} />
+        </section>
+      )}
     </>
   );
 }

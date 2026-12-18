@@ -26,6 +26,7 @@ export interface Partner {
   id: string; name: string; kind: string; business_id: string; account_id: string | null; status: string; owner_person_id: string | null;
   contact_name: string | null; contact_email: string | null; contact_phone: string | null; agents_reported: number | null; agents_verified: boolean;
   fit: Record<string, boolean>; pilot_start: string | null; pilot_end: string | null; agreement_status: string; notes: string | null; created_at: string;
+  restricted: boolean;
 }
 export interface Agreement {
   id: string; partner_id: string; version: number; model: string; settlement: string; commission_rate: number | null; bulk_price: number | null;

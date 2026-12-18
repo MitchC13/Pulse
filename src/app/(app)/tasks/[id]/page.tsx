@@ -6,7 +6,7 @@ import { requireMember } from "@/lib/auth";
 import { blockingChain, getWorkGraph, getOffers } from "@/lib/data";
 import { supabaseServer } from "@/lib/supabase/server";
 import { dateTime, relativeDue, shortDate } from "@/lib/format";
-import { Avatar, Badge, BusinessBadge, Card, CardHeader, Notice, StateBadge, cn } from "@/components/ui";
+import { Avatar, Badge, BusinessBadge, Card, CardHeader, FounderOnlyBadge, Notice, StateBadge, cn } from "@/components/ui";
 import { TaskList } from "@/components/task-bits";
 import { ActionForm, SubmitButton } from "@/components/action-form";
 import { addComment, addDependency, removeDependency } from "../../actions";
@@ -75,6 +75,7 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
             <span className="font-mono text-xs text-faint">{t.key}</span>
             <StateBadge state={t.state} waiting={t.waiting} />
             <BusinessBadge id={t.business_id ?? t.project?.business_id} />
+            {t.restricted && <FounderOnlyBadge />}
             {!t.required && <Badge tone="muted">Optional</Badge>}
             {t.priority !== "normal" && <Badge tone={t.priority === "critical" ? "danger" : t.priority === "high" ? "warn" : "muted"}>{t.priority}</Badge>}
           </div>
@@ -85,10 +86,20 @@ export default async function TaskPage({ params }: PageProps<"/tasks/[id]">) {
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           {t.state === "blocked" && t.blocked_reason && <Notice tone="danger" title="Blocked">{t.blocked_reason}</Notice>}
-          {t.waiting && (
+          {t.restricted && (
+            <Notice tone="plan" title="Founder-only task">
+              Only Mitch and Olivia can see this task, its comments and its history. Anyone waiting on it sees only that a founder-only step is still open.
+            </Notice>
+          )}
+          {t.waiting && t.openDeps.length > 0 && (
             <Notice tone="warn" title={`Waiting on ${t.openDeps.length} unfinished ${t.openDeps.length === 1 ? "task" : "tasks"}`}>
               It can&apos;t start until {t.openDeps.map((d) => `${d.key} (${d.owner?.name ?? "unassigned"})`).join(", ")} {t.openDeps.length === 1 ? "is" : "are"} done.
               {chain.length > 1 && <> Longest chain upstream: {chain.map((c) => c.key).join(" ← ")}.</>}
+            </Notice>
+          )}
+          {(t.hiddenBlockers?.open ?? 0) > 0 && (
+            <Notice tone="warn" title={`Waiting on ${t.hiddenBlockers!.open} founder-only ${t.hiddenBlockers!.open === 1 ? "step" : "steps"}`}>
+              A founder decision has to finish first. Its details are private to Mitch and Olivia; you&apos;ll be notified when this task is ready.
             </Notice>
           )}
 
