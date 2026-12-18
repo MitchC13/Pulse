@@ -1,0 +1,836 @@
+{
+  "schema_version": "0.1",
+  "mode": "plan",
+  "note": "Seed planning records only. No actuals, login credentials, real client records or live integrations. User roles require real invited accounts. All prices proposed except identified existing offers. No US loan production activated.",
+  "timezone": "America/Toronto",
+  "currency": "USD",
+  "businesses": [
+    {
+      "id": "TLD",
+      "name": "The Lending Den"
+    },
+    {
+      "id": "AGENCY",
+      "name": "Agency"
+    },
+    {
+      "id": "CONQUER",
+      "name": "Conquer Mortgages"
+    }
+  ],
+  "role_templates": [
+    {
+      "name": "Mitch",
+      "role": "founder_ceo",
+      "scope": [
+        "TLD",
+        "AGENCY",
+        "CONQUER"
+      ],
+      "private_finance": true
+    },
+    {
+      "name": "Olivia",
+      "role": "founder_coo",
+      "scope": [
+        "TLD",
+        "AGENCY",
+        "CONQUER"
+      ],
+      "private_finance": true
+    },
+    {
+      "name": "Isaac",
+      "role": "marketing",
+      "private_finance": false
+    },
+    {
+      "name": "Jervis",
+      "role": "technology",
+      "private_finance": false
+    },
+    {
+      "name": "Sammy",
+      "role": "sales",
+      "private_finance": false
+    },
+    {
+      "name": "Carl",
+      "role": "member_success",
+      "private_finance": false
+    }
+  ],
+  "offers": [
+    {
+      "id": "TLD-ACQ",
+      "business_id": "TLD",
+      "name": "Acquisition",
+      "price_usd": 3500,
+      "billing": "one_time",
+      "status": "proven",
+      "effective_date": "2027-01-01",
+      "approved": false
+    },
+    {
+      "id": "TLD-COACH",
+      "business_id": "TLD",
+      "name": "Acquisition Coaching",
+      "price_usd": 500,
+      "billing": "monthly",
+      "status": "proposed",
+      "effective_date": "2027-01-01",
+      "approved": false
+    },
+    {
+      "id": "TLD-EXP",
+      "business_id": "TLD",
+      "name": "Express",
+      "price_usd": 997,
+      "billing": "one_time",
+      "status": "existing",
+      "effective_date": "2027-01-01",
+      "approved": false
+    },
+    {
+      "id": "TLD-REC",
+      "business_id": "TLD",
+      "name": "Recruiting",
+      "price_usd": 4000,
+      "billing": "one_time",
+      "status": "proposed",
+      "effective_date": "2027-01-01",
+      "approved": false
+    },
+    {
+      "id": "TLD-RCOACH",
+      "business_id": "TLD",
+      "name": "Recruiting Coaching",
+      "price_usd": 997,
+      "billing": "monthly",
+      "status": "proposed",
+      "effective_date": "2027-01-01",
+      "approved": false
+    },
+    {
+      "id": "AG-SEO",
+      "business_id": "AGENCY",
+      "name": "SEO/AEO",
+      "price_usd": 1497,
+      "billing": "monthly",
+      "status": "proposed",
+      "effective_date": "2027-01-01",
+      "approved": false
+    },
+    {
+      "id": "AG-WEB",
+      "business_id": "AGENCY",
+      "name": "Lending Sites",
+      "price_usd": 197,
+      "billing": "monthly",
+      "status": "starting_price",
+      "effective_date": "2027-01-01",
+      "approved": false
+    },
+    {
+      "id": "AG-ADS",
+      "business_id": "AGENCY",
+      "name": "Paid Ads",
+      "price_usd": null,
+      "billing": "monthly",
+      "status": "unpriced",
+      "effective_date": "2027-01-01",
+      "approved": false
+    },
+    {
+      "id": "LR",
+      "business_id": "AGENCY",
+      "name": "LendRank",
+      "price_usd": null,
+      "billing": "monthly",
+      "status": "unpriced",
+      "effective_date": "2027-01-01",
+      "approved": false
+    },
+    {
+      "id": "LM",
+      "business_id": "SHARED",
+      "name": "LendMate",
+      "price_usd": null,
+      "billing": "monthly",
+      "status": "unpriced",
+      "effective_date": "2027-01-01",
+      "approved": false
+    },
+    {
+      "id": "EVT",
+      "business_id": "TLD",
+      "name": "Events",
+      "price_usd": null,
+      "billing": "one_time",
+      "status": "unpriced",
+      "effective_date": "2027-01-01",
+      "approved": false
+    },
+    {
+      "id": "CM-CA",
+      "business_id": "CONQUER",
+      "name": "Canada Production",
+      "price_usd": null,
+      "billing": "production",
+      "status": "separate",
+      "effective_date": "2027-01-01",
+      "approved": false
+    },
+    {
+      "id": "CM-US",
+      "business_id": "CONQUER",
+      "name": "US Production Partnership",
+      "price_usd": null,
+      "billing": "production",
+      "status": "disabled_pending_review",
+      "effective_date": "2027-01-01",
+      "approved": false
+    }
+  ],
+  "forecast": {
+    "status": "provisional",
+    "currency": "USD",
+    "assumptions": {
+      "fx_cad_per_usd": 1.4,
+      "isaac_per_install_cad": 500,
+      "acquisition_coaching_direct_cost_usd": 100,
+      "recruiting_coaching_direct_cost_usd": 200,
+      "seo_direct_cost_usd": 500,
+      "closer_commission_rate": 0.1,
+      "partner_commission_rate": 0.2,
+      "partner_bulk_price_usd": 2800,
+      "cash_reserve_usd": 10000,
+      "paid_cac_ceiling_usd": 1000,
+      "seo_min_gross_margin": 0.6,
+      "held_call_close_rate": 0.25,
+      "coaching_delay_days": 30
+    },
+    "months": [
+      {
+        "period": "2027-01",
+        "acquisition_installs": 8,
+        "recruiting_installs": 2,
+        "active_acquisition_coaching": 0,
+        "active_recruiting_coaching": 0,
+        "active_seo_accounts": 2,
+        "partner_acquisition_sales_included": 0,
+        "acquisition_ads_usd": 4000,
+        "recruiting_ads_usd": 1000,
+        "fixed_overhead_usd": 3000,
+        "incremental_tools_usd": 500,
+        "sdr_pilot_usd": 0,
+        "event_budget_usd": 0,
+        "expected_gross_collections_usd": 38994,
+        "expected_exit_mrr_usd": 2994
+      },
+      {
+        "period": "2027-02",
+        "acquisition_installs": 12,
+        "recruiting_installs": 3,
+        "active_acquisition_coaching": 5,
+        "active_recruiting_coaching": 1,
+        "active_seo_accounts": 5,
+        "partner_acquisition_sales_included": 2,
+        "acquisition_ads_usd": 5500,
+        "recruiting_ads_usd": 2000,
+        "fixed_overhead_usd": 3000,
+        "incremental_tools_usd": 500,
+        "sdr_pilot_usd": 0,
+        "event_budget_usd": 0,
+        "expected_gross_collections_usd": 64982,
+        "expected_exit_mrr_usd": 10982
+      },
+      {
+        "period": "2027-03",
+        "acquisition_installs": 16,
+        "recruiting_installs": 4,
+        "active_acquisition_coaching": 12,
+        "active_recruiting_coaching": 3,
+        "active_seo_accounts": 8,
+        "partner_acquisition_sales_included": 4,
+        "acquisition_ads_usd": 7000,
+        "recruiting_ads_usd": 3000,
+        "fixed_overhead_usd": 3000,
+        "incremental_tools_usd": 500,
+        "sdr_pilot_usd": 5300,
+        "event_budget_usd": 2000,
+        "expected_gross_collections_usd": 92967,
+        "expected_exit_mrr_usd": 20967
+      }
+    ]
+  },
+  "tasks": [
+    {
+      "id": "Q1-001",
+      "due_date": "2027-01-03",
+      "owner": "Olivia",
+      "title": "Confirm offer catalog, effective prices, legacy access, refunds and commission policy; founder approval recorded",
+      "depends_on": [],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-002",
+      "due_date": "2027-01-04",
+      "owner": "Olivia",
+      "title": "Confirm real fixed overhead, CAD/USD assumption, cost per delivery, partner payouts, cash reserve and Q1 base forecast",
+      "depends_on": [
+        "Q1-001"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-003",
+      "due_date": "2027-01-05",
+      "owner": "Mitch",
+      "title": "Finalize recruiting ICP, core promise, offer scope and price with Olivia",
+      "depends_on": [
+        "Q1-001"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-004",
+      "due_date": "2027-01-07",
+      "owner": "Jervis",
+      "title": "Duplicate and QA recruiting snapshot: pipelines, triggers, follow-up, tracking and test contact",
+      "depends_on": [
+        "Q1-003"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-005",
+      "due_date": "2027-01-07",
+      "owner": "Isaac",
+      "title": "Prepare recruiting creatives, campaign drafts, landing-page assets and ad budget allocation",
+      "depends_on": [
+        "Q1-003"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-006",
+      "due_date": "2027-01-08",
+      "owner": "Carl",
+      "title": "Build existing-client entitlement list; identify eligible membership renewals without changing promised access",
+      "depends_on": [
+        "Q1-001"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-007",
+      "due_date": "2027-01-09",
+      "owner": "Mitch",
+      "title": "Publish workshop schedule: Tuesdays Acquisition, Thursdays Recruiting; script both, keep current Acquisition live",
+      "depends_on": [
+        "Q1-003"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-008",
+      "due_date": "2027-01-10",
+      "owner": "Jervis",
+      "title": "Verify webinar\u2192application\u2192appointment\u2192opportunity tracking and source/UTM capture",
+      "depends_on": [
+        "Q1-004",
+        "Q1-007"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-009",
+      "due_date": "2027-01-11",
+      "owner": "Sammy",
+      "title": "Finalize discovery/closing script; role routing MLO versus brokerage, price/credit and objection handling",
+      "depends_on": [
+        "Q1-003"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-010",
+      "due_date": "2027-01-12",
+      "owner": "Isaac",
+      "title": "Establish SEO baseline/fulfilment package: deliverables, pricing, capacity, reporting, consent and QA",
+      "depends_on": [
+        "Q1-001"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-011",
+      "due_date": "2027-01-13",
+      "owner": "Olivia",
+      "title": "Review delivery capacity and payment\u2192onboarding SOP; set maximum concurrent implementations",
+      "depends_on": [
+        "Q1-002",
+        "Q1-004"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-012",
+      "due_date": "2027-01-15",
+      "owner": "Jervis",
+      "title": "Complete end-to-end demo for both funnels: source, registration, call, payment, task creation, summary",
+      "depends_on": [
+        "Q1-008",
+        "Q1-009",
+        "Q1-011"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-013",
+      "due_date": "2027-01-15",
+      "owner": "Carl",
+      "title": "Create outreach segments and opt-in/compliance checks for past LendMate leads and existing TLD community",
+      "depends_on": [
+        "Q1-006"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-014",
+      "due_date": "2027-01-16",
+      "owner": "Isaac",
+      "title": "Launch initial Recruiting campaign only after approved tracking and budget; Acquisition remains live",
+      "depends_on": [
+        "Q1-005",
+        "Q1-012"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-015",
+      "due_date": "2027-01-18",
+      "owner": "Mitch",
+      "title": "First partner discovery (Chris-type) and written pilot terms outline; no promise of loan revenue",
+      "depends_on": [
+        "Q1-003"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-016",
+      "due_date": "2027-01-20",
+      "owner": "Carl",
+      "title": "Start needs assessments and offer SEO pilot to qualified TLD customers",
+      "depends_on": [
+        "Q1-010",
+        "Q1-013"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-017",
+      "due_date": "2027-01-22",
+      "owner": "Sammy",
+      "title": "Build first brokerage and MLO call queue; route strategic prospects to Mitch, record reasons",
+      "depends_on": [
+        "Q1-009",
+        "Q1-014"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-018",
+      "due_date": "2027-01-24",
+      "owner": "Olivia",
+      "title": "Review first-period attributed CAC, collections, capacity, partner/organic source and delivery contribution",
+      "depends_on": [
+        "Q1-014",
+        "Q1-017"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-019",
+      "due_date": "2027-01-31",
+      "owner": "Isaac",
+      "title": "Complete onboarding and baseline for 2 paying SEO pilots; capture time and cost",
+      "depends_on": [
+        "Q1-016"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-020",
+      "due_date": "2027-01-31",
+      "owner": "Olivia",
+      "title": "January month-end reconciliation; approve, hold or reduce February budget based on actual data",
+      "depends_on": [
+        "Q1-018",
+        "Q1-019"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-021",
+      "due_date": "2027-02-03",
+      "owner": "Olivia",
+      "title": "Approve first brokerage pilot agreement, data permissions, funding and partner payment treatment",
+      "depends_on": [
+        "Q1-015",
+        "Q1-020"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-022",
+      "due_date": "2027-02-07",
+      "owner": "Jervis",
+      "title": "Build approved partner source IDs, co-brand landing page, dashboard and test attribution/refund flow",
+      "depends_on": [
+        "Q1-021"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-023",
+      "due_date": "2027-02-09",
+      "owner": "Mitch",
+      "title": "Deliver partner-specific Acquisition workshop for invited agents",
+      "depends_on": [
+        "Q1-022"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-024",
+      "due_date": "2027-02-12",
+      "owner": "Carl",
+      "title": "Activate first eligible 30-day coaching cohort; collect opt-ins, renewal status and service start dates",
+      "depends_on": [
+        "Q1-006",
+        "Q1-020"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-025",
+      "due_date": "2027-02-14",
+      "owner": "Isaac",
+      "title": "Reach 5 active SEO accounts if demand and quality support it; validate margin by client",
+      "depends_on": [
+        "Q1-019"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-026",
+      "due_date": "2027-02-17",
+      "owner": "Olivia",
+      "title": "Decide SEO contractor need using workload/60% target gross margin; approve limited scope if gate met",
+      "depends_on": [
+        "Q1-025"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-027",
+      "due_date": "2027-02-21",
+      "owner": "Jervis",
+      "title": "Document templates, automations, report pipeline, QA checks and failure recovery",
+      "depends_on": [
+        "Q1-012",
+        "Q1-025"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-028",
+      "due_date": "2027-02-24",
+      "owner": "Mitch",
+      "title": "Obtain two authorized case studies with claims substantiated; store evidence and consent",
+      "depends_on": [
+        "Q1-019",
+        "Q1-023"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-029",
+      "due_date": "2027-02-25",
+      "owner": "Olivia",
+      "title": "Define first event: venue/format, RSVP target, budget cap, vendors and break-even or strategic outcome",
+      "depends_on": [
+        "Q1-021"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-030",
+      "due_date": "2027-02-28",
+      "owner": "Olivia",
+      "title": "Month-end actuals + Q1 forecast refresh; approve March ad budget only if gating rules satisfied",
+      "depends_on": [
+        "Q1-024",
+        "Q1-025",
+        "Q1-028"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-031",
+      "due_date": "2027-03-04",
+      "owner": "Jervis",
+      "title": "Partner pilot attribution and settlement workflow (co-sell OR bulk, not both); permission tests verified",
+      "depends_on": [
+        "Q1-022",
+        "Q1-030"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-032",
+      "due_date": "2027-03-05",
+      "owner": "Olivia",
+      "title": "Evaluate one SDR pilot: CAC, contribution, call volume, cash reserve and delivery capacity; record approval",
+      "depends_on": [
+        "Q1-030"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-033",
+      "due_date": "2027-03-10",
+      "owner": "Sammy",
+      "title": "If approved, onboard SDR and test call scripts, activity quota, meeting quality and CRM dispositions",
+      "depends_on": [
+        "Q1-032"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-034",
+      "due_date": "2027-03-14",
+      "owner": "Isaac",
+      "title": "Reach 8 active SEO accounts if retention/QA supports it; update time allocation and gross margin",
+      "depends_on": [
+        "Q1-026",
+        "Q1-030"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-035",
+      "due_date": "2027-03-19",
+      "owner": "Olivia",
+      "title": "Event go/no-go; confirm RSVPs, budget, consent and vendor plan",
+      "depends_on": [
+        "Q1-029"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-036",
+      "due_date": "2027-03-25",
+      "owner": "Mitch",
+      "title": "Host private event if approved; route partner, member and agency opportunities with consent",
+      "depends_on": [
+        "Q1-035"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-037",
+      "due_date": "2027-03-26",
+      "owner": "Carl",
+      "title": "Post-event follow-up and renewals; capture member feedback, next-step tasks, qualified upsells",
+      "depends_on": [
+        "Q1-036"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-038",
+      "due_date": "2027-03-29",
+      "owner": "Mitch",
+      "title": "Partner 90-day-style pilot review to date; decide extend, renegotiate, or stop based on evidence",
+      "depends_on": [
+        "Q1-023",
+        "Q1-031"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-039",
+      "due_date": "2027-03-31",
+      "owner": "Olivia",
+      "title": "Close Q1; reconcile revenue, costs, cash, MRR, churn, delivery and partner activity; approve Q2 plan",
+      "depends_on": [
+        "Q1-030",
+        "Q1-034",
+        "Q1-038"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    },
+    {
+      "id": "Q1-040",
+      "due_date": "2027-03-31",
+      "owner": "Jervis",
+      "title": "Decide Q2 Agency outbound integration and automation roadmap; no production changes without approval",
+      "depends_on": [
+        "Q1-039"
+      ],
+      "state": "planned",
+      "priority": "normal",
+      "source": "Q1 roadmap"
+    }
+  ],
+  "cadence": [
+    {
+      "title": "Acquisition workshop",
+      "weekday": "Tuesday",
+      "owner": "Mitch"
+    },
+    {
+      "title": "Recruiting workshop",
+      "weekday": "Thursday",
+      "owner": "Mitch"
+    },
+    {
+      "title": "Weekly scorecard",
+      "weekday": "Friday",
+      "owner": "Olivia"
+    },
+    {
+      "title": "Daily content",
+      "interval": "daily",
+      "owner": "Mitch"
+    }
+  ],
+  "integration_status": [
+    {
+      "provider": "QuickBooks Online",
+      "state": "not_connected",
+      "mode": "read_only_planned"
+    },
+    {
+      "provider": "HighLevel",
+      "state": "not_connected",
+      "mode": "read_only_planned"
+    },
+    {
+      "provider": "Meta Ads",
+      "state": "not_connected",
+      "mode": "read_only_planned"
+    },
+    {
+      "provider": "Google Ads",
+      "state": "not_connected",
+      "mode": "read_only_planned"
+    },
+    {
+      "provider": "Instagram/Facebook",
+      "state": "not_connected",
+      "mode": "read_only_planned"
+    },
+    {
+      "provider": "YouTube",
+      "state": "not_connected",
+      "mode": "read_only_planned"
+    },
+    {
+      "provider": "Grok/Grokbot",
+      "state": "not_connected",
+      "mode": "read_only_planned"
+    },
+    {
+      "provider": "LendRank",
+      "state": "not_connected",
+      "mode": "read_only_planned"
+    },
+    {
+      "provider": "Calendar",
+      "state": "not_connected",
+      "mode": "read_only_planned"
+    }
+  ]
+}
