@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CalendarDays, Lock, Megaphone, Presentation, Wallet } from "lucide-react";
+import { BarChart3, CalendarDays, Lock, Megaphone, Presentation, Wallet } from "lucide-react";
 import { requireMember } from "@/lib/auth";
 import { getKpiTargets, getPeople } from "@/lib/data";
 import { getAttributionCounts, getBudgets, getCampaigns, getPartners, getWorkshops, type ContentItem, type Spend } from "@/lib/ops";
@@ -9,7 +9,7 @@ import {
 } from "@/lib/ops-labels";
 import { supabaseServer } from "@/lib/supabase/server";
 import { dateTime, shortDate, todayISO } from "@/lib/format";
-import { Avatar, Badge, Card, CardHeader, Empty, Field, Notice, PageHeader, PlanBadge, Segmented, Stat, inputClass } from "@/components/ui";
+import { Avatar, Badge, ButtonLink, Card, CardHeader, Empty, Field, Notice, PageHeader, PlanBadge, Segmented, Stat, inputClass } from "@/components/ui";
 import { ActionForm, SubmitButton } from "@/components/action-form";
 import { PersonOptions, money } from "@/components/crm-bits";
 import { DealCount, LabelBadge, Options, hidden, n, rate } from "@/components/ops-bits";
@@ -50,7 +50,8 @@ export default async function MarketingPage({ searchParams }: PageProps<"/market
       <PageHeader
         icon={<Megaphone />}
         title="Marketing"
-        subtitle="Campaigns, the content calendar and the weekly workshops. Numbers are entered by the team from the ad platforms; nothing is synced, posted or spent from here."
+        subtitle="Campaigns, the content calendar and the weekly workshops. Numbers are entered by the team or uploaded from ad platform exports; nothing is synced, posted or spent from here."
+        actions={seesMoney ? <ButtonLink href="/marketing/ads"><BarChart3 size={15} /> Meta Ads</ButtonLink> : undefined}
       />
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Live campaigns" value={live.length} icon={<Megaphone size={17} />} tile="violet" sub={`${campaigns.length} in total`} href="/marketing" />

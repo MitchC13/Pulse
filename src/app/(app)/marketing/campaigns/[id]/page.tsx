@@ -66,7 +66,7 @@ export default async function CampaignPage({ params }: PageProps<"/marketing/cam
         <div className="space-y-6">
           {seesMoney ? (
             <Card>
-              <CardHeader title="Spend" subtitle={`Entered weekly from ${PLATFORMS[c.platform as keyof typeof PLATFORMS] ?? "the platform"} in ${c.currency}. A blank leads cell means not recorded, not zero.`} />
+              <CardHeader title="Spend" subtitle={c.platform === "meta" ? `Weekly totals in ${c.currency}. Weeks from a Meta Ads export are filled in by the upload; other weeks are typed in. A blank leads cell means not recorded, not zero.` : `Entered weekly from ${PLATFORMS[c.platform as keyof typeof PLATFORMS] ?? "the platform"} in ${c.currency}. A blank leads cell means not recorded, not zero.`} />
               <div className="grid gap-4 border-t border-line px-6 py-4 sm:grid-cols-4">
                 <div><div className="text-xs text-muted">This month</div><div className="tabular text-xl font-extrabold text-ink">{money(spentMonth, c.currency)}</div></div>
                 <div><div className="text-xs text-muted">All time</div><div className="tabular text-xl font-extrabold text-ink">{spend.length ? money(spentTotal, c.currency) : "—"}</div></div>
@@ -108,12 +108,16 @@ export default async function CampaignPage({ params }: PageProps<"/marketing/cam
                           <td className="tabular px-6 py-2.5">{shortDate(s.week_start)}</td>
                           <td className="tabular px-3 py-2.5 text-right">{money(s.spend, s.currency)}</td>
                           <td className="tabular px-3 py-2.5 text-right">{n(s.leads)}</td>
-                          <td className="px-3 py-2.5 text-xs text-muted">{s.note ?? ""}</td>
+                          <td className="px-3 py-2.5 text-xs text-muted">{s.source === "meta_export" ? <Badge tone="accent">From Meta export</Badge> : s.note ?? ""}</td>
                           <td className="px-6 py-2.5 text-right">
-                            <ActionForm action={deleteSpend} className="space-y-0">
-                              {hidden("id", s.id)}
-                              <SubmitButton size="sm" variant="ghost" pendingLabel="…">Remove</SubmitButton>
-                            </ActionForm>
+                            {s.source === "meta_export" ? (
+                              <span className="text-xs text-faint" title="Upload a newer export to change this week">Locked</span>
+                            ) : (
+                              <ActionForm action={deleteSpend} className="space-y-0">
+                                {hidden("id", s.id)}
+                                <SubmitButton size="sm" variant="ghost" pendingLabel="…">Remove</SubmitButton>
+                              </ActionForm>
+                            )}
                           </td>
                         </tr>
                       ))}

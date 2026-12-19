@@ -12,7 +12,7 @@ export interface Campaign {
   currency: "USD" | "CAD"; start_date: string | null; end_date: string | null; owner_person_id: string | null; external_ref: string | null;
   notes: string | null; created_at: string; updated_at: string;
 }
-export interface Spend { id: string; campaign_id: string; week_start: string; spend: number; currency: string; leads: number | null; note: string | null; entered_by: string | null; updated_at: string }
+export interface Spend { id: string; campaign_id: string; week_start: string; spend: number; currency: string; leads: number | null; note: string | null; entered_by: string | null; updated_at: string; source: "manual" | "meta_export" }
 export interface ContentItem {
   id: string; title: string; channel: string; format: string | null; pillar: string | null; business_id: string; owner_person_id: string | null;
   status: string; planned_for: string | null; published_on: string | null; caption: string | null; cta: string | null; asset_url: string | null;

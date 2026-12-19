@@ -13,6 +13,7 @@ import {
   type WorkshopKind,
 } from "@/lib/ops-labels";
 import type { ActionResult } from "@/components/action-form";
+import { MAX_META_ROWS, type MetaImportReport } from "@/lib/meta-ads";
 
 // Marketing, partners, events, tech, reports and settings. Each action checks who's asking; the database
 // re-checks the same rules (row-level security, approval gates and triggers), so a bypassed form changes nothing.
@@ -160,7 +161,8 @@ export async function recordSpend(_: ActionResult, fd: FormData): Promise<Action
   const week = weekStart(day);
   if (week > todayISO()) return fail("That week hasn't started yet.");
   const supabase = await supabaseServer();
-  const { data: existing } = await supabase.from("pulse_campaign_spend").select("id").eq("campaign_id", id).eq("week_start", week).maybeSingle();
+  const { data: existing } = await supabase.from("pulse_campaign_spend").select("id, source").eq("campaign_id", id).eq("week_start", week).maybeSingle();
+  if (existing && existing.source !== "manual") return fail("That week came from a Meta Ads export. Upload a newer export to change it.");
   const row = { spend: spend.value, leads: leads.value, note: text(fd, "note", 500) };
   const { error } = existing
     ? await supabase.from("pulse_campaign_spend").update(row).eq("id", existing.id)
@@ -169,12 +171,61 @@ export async function recordSpend(_: ActionResult, fd: FormData): Promise<Action
   return done(existing ? `Updated the week of ${week}.` : `Recorded the week of ${week}.`);
 }
 
+// ---------------------------------------------------------------- Meta Ads exports
+
+const num = (re: RegExp) => z.string().regex(re).nullable();
+const MetaPayload = z.object({
+  file_name: z.string().trim().min(1).max(255),
+  sha256: z.string().regex(/^[0-9a-f]{64}$/).nullable(),
+  currency: z.enum(["USD", "CAD"]),
+  rows: z
+    .array(
+      z.object({
+        key: z.string().min(1).max(300),
+        meta_id: z.string().max(64).nullable(),
+        name: z.string().min(1).max(200),
+        day: z.iso.date(),
+        spend: z.string().regex(/^\d{1,10}(\.\d{1,2})?$/),
+        impressions: num(/^\d{1,15}$/),
+        clicks: num(/^\d{1,15}$/),
+        leads: num(/^\d{1,9}$/),
+      }),
+    )
+    .min(1)
+    .max(MAX_META_ROWS),
+  campaigns: z.record(
+    z.string().max(300),
+    z.discriminatedUnion("action", [
+      z.object({ action: z.literal("create"), business_id: z.string().max(20).optional(), pipeline: z.enum(keys(CAMPAIGN_PIPELINES)).optional() }),
+      z.object({ action: z.literal("link"), campaign_id: uuid }),
+      z.object({ action: z.literal("skip") }),
+    ]),
+  ),
+});
+
+export type MetaImportResult = { ok: true; report: MetaImportReport } | { ok: false; message: string };
+
+/** Check (apply = false) or import a Meta Ads Manager export. The database does the same work either way; a check is rolled back. */
+export async function importMetaAds(payload: unknown, apply: boolean): Promise<MetaImportResult> {
+  const me = await requireMember();
+  if (!runsAds(me)) return { ok: false, message: "Only founders and marketing import ad results." };
+  const parsed = MetaPayload.safeParse(payload);
+  if (!parsed.success) return { ok: false, message: `Couldn't read the upload: ${parsed.error.issues[0].message}` };
+  const supabase = await supabaseServer();
+  const { data, error } = await supabase.rpc("pulse_import_meta_ads", { p_file: parsed.data, p_apply: apply === true });
+  if (error) return { ok: false, message: dbMessage(error) };
+  if (apply) done();
+  return { ok: true, report: data as MetaImportReport };
+}
+
 export async function deleteSpend(_: ActionResult, fd: FormData): Promise<ActionResult> {
   const me = await requireMember();
   if (!runsAds(me)) return fail("Only founders and marketing change spend.");
   const id = optUuid(fd, "id");
   if (!id) return fail("Invalid request.");
   const supabase = await supabaseServer();
+  const { data: row } = await supabase.from("pulse_campaign_spend").select("source").eq("id", id).maybeSingle();
+  if (row && row.source !== "manual") return fail("That week came from a Meta Ads export, so it can't be removed by hand.");
   const { error } = await supabase.from("pulse_campaign_spend").delete().eq("id", id);
   if (error) return fail(dbMessage(error));
   return done("Removed.");

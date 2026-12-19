@@ -77,7 +77,7 @@ export function CollectionsCostsChart({ months, height = 220 }: { months: ChartM
   );
 }
 
-function niceMax(v: number) {
+export function niceMax(v: number) {
   const exp = Math.pow(10, Math.floor(Math.log10(v)));
   for (const m of [1, 2, 2.5, 4, 5, 8, 10]) if (m * exp >= v) return m * exp;
   return 10 * exp;
