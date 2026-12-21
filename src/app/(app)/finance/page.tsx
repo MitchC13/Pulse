@@ -232,7 +232,12 @@ function CollectedCard({ s, offerName }: { s: CollectedSummary; offerName: Map<s
             ? `Confirmed payments since ${longDate(s.first)}, per currency (never converted). Not yet reconciled with accounting.`
             : "Confirmed payments will show here. Nothing has been confirmed yet."
         }
-        action={<Badge tone="good">ACTUAL</Badge>}
+        action={
+          <span className="flex items-center gap-2">
+            <ButtonLink href="/finance/reconciliation" size="sm">Payment check (preview)</ButtonLink>
+            <Badge tone="good">ACTUAL</Badge>
+          </span>
+        }
       />
       {s.payments === 0 ? (
         <Empty title="No confirmed payments yet" action={<ButtonLink href="/customers/import/purchases" size="sm">Import past purchases</ButtonLink>}>

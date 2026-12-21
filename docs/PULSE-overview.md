@@ -219,6 +219,10 @@ All integrations are **planned and off**. They're built in phases, each read-onl
 | YouTube | 4 | Verify the account; manual or CSV first | Scheduled uploads if officially supported |
 | Grok / Grokbot | 4 | Inventory and health only | Drafting with limits and citations; nothing autonomous |
 | LendRank | 4 | Status and usage, if an internal API exists | To be defined by Jervis |
+| Obsidian notes | By hand | Founders choose individual `.md` notes and preview them in the browser. Saving is written but switched off until the founders approve it and its database change is applied (see `docs/next-steps.md`). Never connected to the vault. | Nothing automatic is planned |
+| Stripe / Whop payment check | By hand | Founder-only preview on synthetic sample data: expected vs seen payments, every outcome a proposal for review. Real export files are refused unopened until their layouts are verified. Stripe and Whop stay the billing systems. | Nothing automatic is planned |
+| GHL matching (offline) | 2 | Matching rules tested on synthetic data only. No connection; every proposal is withheld until PULSE can read its own records as one consistent snapshot. | Approved create/update, as above |
+| Slack alerts | 3 | Founder-only preview of which events would alert and what a message would say. No token, no channel, sending switched off. | Sending, once a founder approval is recorded on the server |
 
 Until a connection exists, the data is **entered by hand or imported from files** (CSV exports).
 

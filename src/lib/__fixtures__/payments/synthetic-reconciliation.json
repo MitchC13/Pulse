@@ -1,0 +1,59 @@
+{
+  "_note": "Synthetic data for tests and for trying the reconciliation preview. Every name, email and id is made up. Nothing came from Stripe, Whop or PULSE.",
+  "asOf": "2027-03-15",
+  "asOfInstant": "2027-03-15T12:00:00Z",
+  "sourceAccounts": { "stripe:acct_synthetic_main": "DEMO", "whop:biz_synthetic_one": "DEMO" },
+  "accountInventory": [{ "business": "DEMO", "verified": true, "accounts": [{ "source": "stripe", "sourceAccount": "acct_synthetic_main" }, { "source": "whop", "sourceAccount": "biz_synthetic_one" }] }],
+  "accounts": [
+    { "id": "acc-ava", "name": "Ava Example", "emails": ["ava@example.test"], "refs": [{ "source": "stripe", "sourceAccount": "acct_synthetic_main", "environment": "live", "ref": "cus_SYN_AVA" }] },
+    { "id": "acc-ben", "name": "Ben Sample", "emails": ["Ben@Example.test"] },
+    { "id": "acc-cy1", "name": "Cy One", "emails": ["shared@example.test"] },
+    { "id": "acc-cy2", "name": "Cy Two", "emails": ["shared@example.test"] },
+    { "id": "acc-dee", "name": "Dee Placeholder", "emails": ["dee@example.test"] },
+    { "id": "acc-eve", "name": "Eve Fixture", "emails": ["eve@example.test"] },
+    { "id": "acc-fay", "name": "Fay Dummy", "emails": ["fay@example.test"] }
+  ],
+  "engagements": [
+    { "id": "eng-ava-acq", "accountId": "acc-ava", "offerId": "DEMO-ACQ", "billing": "one_time", "soldAmount": 3500, "currency": "USD", "startDate": "2027-01-10", "status": "active", "business": "DEMO" },
+    { "id": "eng-ava-coach", "accountId": "acc-ava", "offerId": "DEMO-COACH", "billing": "monthly", "soldAmount": 500, "currency": "USD", "startDate": "2027-01-15", "status": "active", "business": "DEMO" },
+    { "id": "eng-ben-exp", "accountId": "acc-ben", "offerId": "DEMO-EXP", "billing": "one_time", "soldAmount": 997, "currency": "USD", "startDate": "2027-02-01", "status": "active", "business": "DEMO" },
+    { "id": "eng-ben-exp2", "accountId": "acc-ben", "offerId": "DEMO-EXP", "billing": "one_time", "soldAmount": 997, "currency": "USD", "startDate": "2027-02-03", "status": "active", "business": "DEMO" },
+    { "id": "eng-dee-site", "accountId": "acc-dee", "offerId": "DEMO-WEB", "billing": "monthly", "soldAmount": 197, "currency": "CAD", "startDate": "2027-01-05", "status": "active", "business": "DEMO" },
+    { "id": "eng-eve-exp", "accountId": "acc-eve", "offerId": "DEMO-EXP", "billing": "one_time", "soldAmount": 1000, "currency": "USD", "startDate": "2027-01-20", "status": "active", "business": "DEMO" },
+    { "id": "eng-fay-exp", "accountId": "acc-fay", "offerId": "DEMO-EXP", "billing": "one_time", "soldAmount": 250, "currency": "USD", "startDate": "2027-02-20", "status": "onboarding", "business": "DEMO" }
+  ],
+  "collections": [
+    { "id": "col-ava-acq", "accountId": "acc-ava", "engagementId": "eng-ava-acq", "amount": 3500, "currency": "USD", "receivedOn": "2027-01-10", "status": "confirmed", "externalSource": "stripe", "externalId": "ch_SYN_ACQ", "externalAccount": "acct_synthetic_main", "externalEnvironment": "live" },
+    { "id": "col-ava-jan", "accountId": "acc-ava", "engagementId": "eng-ava-coach", "amount": 500, "currency": "USD", "receivedOn": "2027-01-15", "status": "unconfirmed", "externalSource": null, "externalId": null }
+  ],
+  "batches": [
+    {
+      "source": "stripe", "sourceAccount": "acct_synthetic_main", "environment": "live", "exportedAt": "2027-03-14T12:00:00Z", "coversFrom": "2027-01-01", "coversTo": "2027-03-14",
+      "payments": [
+        { "externalId": "ch_SYN_ACQ", "kind": "payment", "status": "succeeded", "amountMinor": 350000, "currency": "usd", "paidOn": "2027-01-10", "customerRef": "cus_SYN_AVA" },
+        { "externalId": "ch_SYN_JAN", "kind": "payment", "status": "succeeded", "amountMinor": 50000, "currency": "USD", "paidOn": "2027-01-15", "customerEmail": "ava@example.test" },
+        { "externalId": "ch_SYN_FEB", "kind": "payment", "status": "succeeded", "amountMinor": 50000, "currency": "USD", "paidOn": "2027-02-16", "customerRef": "cus_SYN_AVA", "customerEmail": "AVA@example.test" },
+        { "externalId": "ch_SYN_BEN", "kind": "payment", "status": "succeeded", "amountMinor": 99700, "currency": "USD", "paidOn": "2027-02-02", "customerEmail": "ben@example.test" },
+        { "externalId": "ch_SYN_FAIL", "kind": "payment", "status": "failed", "amountMinor": 50000, "currency": "USD", "paidOn": "2027-02-14", "customerRef": "cus_SYN_AVA" },
+        { "externalId": "re_SYN_1", "kind": "refund", "status": "succeeded", "amountMinor": 50000, "currency": "USD", "paidOn": "2027-02-20", "customerRef": "cus_SYN_AVA" },
+        { "externalId": "ch_SYN_STRANGER", "kind": "payment", "status": "succeeded", "amountMinor": 12300, "currency": "USD", "paidOn": "2027-02-10", "customerEmail": "stranger@example.test" },
+        { "externalId": "ch_SYN_SHARED", "kind": "payment", "status": "succeeded", "amountMinor": 12300, "currency": "USD", "paidOn": "2027-02-11", "customerEmail": "shared@example.test" },
+        { "externalId": "ch_SYN_MAR", "kind": "payment", "status": "succeeded", "amountMinor": 45000, "currency": "USD", "paidOn": "2027-03-14", "customerRef": "cus_SYN_AVA" }
+      ]
+    },
+    {
+      "source": "whop", "sourceAccount": "biz_synthetic_one", "environment": "live", "exportedAt": "2027-03-01T09:00:00Z", "coversFrom": "2027-01-01", "coversTo": "2027-02-28",
+      "payments": [
+        { "externalId": "pay_SYN_DEE_JAN", "kind": "payment", "status": "succeeded", "amountMinor": 19700, "currency": "CAD", "paidOn": "2027-01-06", "customerEmail": "dee@example.test" },
+        { "externalId": "pay_SYN_DEE_FEB", "kind": "payment", "status": "succeeded", "amountMinor": 19700, "currency": "USD", "paidOn": "2027-02-05", "customerEmail": "dee@example.test" },
+        { "externalId": "pay_SYN_AVA_TWICE", "kind": "payment", "status": "succeeded", "amountMinor": 50000, "currency": "USD", "paidOn": "2027-02-16", "customerEmail": "ava@example.test" }
+      ]
+    },
+    {
+      "source": "whop", "sourceAccount": "biz_synthetic_unassigned", "environment": "live", "exportedAt": "2027-03-15T08:00:00Z", "coversFrom": "2027-03-01", "coversTo": "2027-03-15",
+      "payments": [
+        { "externalId": "pay_SYN_ORPHAN", "kind": "payment", "status": "succeeded", "amountMinor": 19700, "currency": "CAD", "paidOn": "2027-03-05", "customerEmail": "dee@example.test" }
+      ]
+    }
+  ]
+}

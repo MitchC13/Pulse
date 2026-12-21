@@ -1,0 +1,1 @@
+A synthetic plain-text file that is not Markdown.

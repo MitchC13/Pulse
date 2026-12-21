@@ -156,6 +156,37 @@ export default async function TechPage({ searchParams }: PageProps<"/tech">) {
               Integrations start read-only, in a sandbox, with credentials stored on the server. Tick each prerequisite with evidence as it&apos;s done. Connecting is switched off until an integration is built and reviewed; anything that writes, spends, posts or messages needs a founder&apos;s approval each time.
             </Notice>
           </div>
+          <section className="mb-8">
+            <h2 className="mb-3 text-sm font-semibold text-text">By hand, no connection</h2>
+            <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              <Card className="flex flex-col p-5">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="text-sm font-semibold text-text">Obsidian notes</div>
+                    <div className="mt-0.5 text-xs text-muted">Choose individual Markdown notes, review them, and confirm before anything is sent. One-way; never the whole vault, never in the background.</div>
+                  </div>
+                  <Badge tone="muted"><Circle size={8} className="fill-current" /> Not connected</Badge>
+                </div>
+                <div className="mt-4 flex items-center justify-between gap-2 text-xs">
+                  <span className="text-faint">{me.is_founder ? "Preview only: saving is switched off" : "Founders only"}</span>
+                  <Link href="/tech/obsidian" className="font-semibold text-accent hover:underline">Choose notes →</Link>
+                </div>
+              </Card>
+              <Card className="flex flex-col p-5">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="text-sm font-semibold text-text">Slack alerts</div>
+                    <div className="mt-0.5 text-xs text-muted">Opt-in alerts for a few events, with safe details only. Previewed with made-up data; no channel, no sending.</div>
+                  </div>
+                  <Badge tone="muted"><Circle size={8} className="fill-current" /> Not connected</Badge>
+                </div>
+                <div className="mt-4 flex items-center justify-between gap-2 text-xs">
+                  <span className="text-faint">{me.is_founder ? "Preview only: sending is off" : "Founders only"}</span>
+                  {me.is_founder && <Link href="/tech/slack" className="font-semibold text-accent hover:underline">Preview →</Link>}
+                </div>
+              </Card>
+            </div>
+          </section>
           <div className="space-y-8">
             {phases.map((ph) => (
               <section key={ph}>

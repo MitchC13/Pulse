@@ -1,0 +1,4 @@
+Transaction ID,Transaction Type,Date,Tax Jurisdiction,Taxable Amount,Tax Amount,Currency
+txn_SYN_1,sale,2027-02-16,Synthetic Province A,500.00,25.00,usd
+txn_SYN_1,sale,2027-02-16,Synthetic City B,500.00,10.00,usd
+txn_SYN_2,refund,2027-02-20,Synthetic Province A,-500.00,-25.00,usd
