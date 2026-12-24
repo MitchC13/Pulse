@@ -219,7 +219,7 @@ export function fmtCell(row: Record<string, unknown>, c: Col, forCsv = false): s
 export function toCsv(def: ReportDef, data: Record<string, unknown>, from: string, to: string): string {
   const esc = (s: string) => {
     // Neutralize spreadsheet formulas and quote every cell.
-    const safe = /^[=+\-@\t\r]/.test(s) && !/^-?\d/.test(s) ? `'${s}` : s;
+    const safe = /^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s) ? `'${s}` : s;
     return `"${safe.replace(/"/g, '""')}"`;
   };
   const lines: string[] = [esc(`${def.title} · ${from} to ${to}`), esc(`Source: ${def.source}`), esc(`Basis: ${def.basis}`), ""];
