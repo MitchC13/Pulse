@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
-  Bell, BriefcaseBusiness, Flag, CalendarRange, ChartNoAxesCombined, CheckCheck, CircleDollarSign, Cpu, Handshake, House,
+  Bell, BriefcaseBusiness, LayoutDashboard, Flag, CalendarRange, ChartNoAxesCombined, CheckCheck, CircleDollarSign, Cpu, Handshake, House,
   Megaphone, Menu, Network, Package, PartyPopper, Settings, Stamp, Users, UsersRound, Wrench, X,
 } from "lucide-react";
 import { PulseMark } from "./brand";
@@ -24,6 +24,7 @@ export function AppNav({
     {
       items: [
         { href: "/home", label: "Home", icon: House },
+        { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
         { href: "/work", label: "My Work", icon: CheckCheck },
         { href: "/roadmap", label: "Roadmap", icon: CalendarRange },
         { href: "/plan", label: "Plan", icon: Flag },
