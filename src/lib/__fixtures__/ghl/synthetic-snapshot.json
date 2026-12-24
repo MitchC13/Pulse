@@ -1,0 +1,19 @@
+{
+  "_note": "Synthetic HighLevel-like snapshot for tests only. Every id, name and email is made up. Field names follow an unverified reading of HighLevel's docs; nothing came from a real sub-account.",
+  "locationId": "loc_SYNTHETIC_1",
+  "fetchedAt": "2027-03-15T10:00:00Z",
+  "grantedScopes": ["contacts.readonly", "opportunities.readonly"],
+  "complete": true,
+  "contacts": [
+    { "id": "c_SYN_AVA", "locationId": "loc_SYNTHETIC_1", "firstName": "Ava", "lastName": "Example", "email": "AVA@example.test", "phone": "+1 555 0100", "dateUpdated": "2027-03-10T12:00:00Z", "customFields": [{ "id": "x", "value": "dropped on read" }] },
+    { "id": "c_SYN_BEN", "locationId": "loc_SYNTHETIC_1", "firstName": "Ben", "lastName": "Sample", "email": "ben@example.test" },
+    { "id": "c_SYN_SHARED", "locationId": "loc_SYNTHETIC_1", "firstName": "Cy", "email": "shared@example.test" },
+    { "id": "c_SYN_STRANGER", "locationId": "loc_SYNTHETIC_1", "email": "stranger@example.test" },
+    { "id": "c_SYN_NOEMAIL", "locationId": "loc_SYNTHETIC_1", "firstName": "No" }
+  ],
+  "opportunities": [
+    { "id": "o_SYN_AVA", "locationId": "loc_SYNTHETIC_1", "name": "Ava: coaching", "status": "won", "pipelineId": "p1", "pipelineStageId": "s9", "contactId": "c_SYN_AVA", "monetaryValue": 500, "updatedAt": "2027-03-01T00:00:00Z" },
+    { "id": "o_SYN_BEN", "locationId": "loc_SYNTHETIC_1", "name": "Ben: expansion", "status": "open", "contactId": "c_SYN_BEN" },
+    { "id": "o_SYN_ODD", "locationId": "loc_SYNTHETIC_1", "status": "someday" }
+  ]
+}

@@ -1,0 +1,3 @@
+Payment ID,Paid At,Final Amount,Currency,Status,User Email,User ID
+pay_SYN_DEE_JAN,01/06/2027,197.00,CAD,completed,dee@example.test,user_SYN_DEE
+pay_SYN_REF,02/20/2027,-50.00,USD,refunded,ava@example.test,user_SYN_AVA

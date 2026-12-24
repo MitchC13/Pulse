@@ -1,0 +1,14 @@
+id,Created date (UTC),Amount,Amount Refunded,Currency,Captured,Status,Customer ID,Customer Email
+ch_SYN_FEB,2027-02-16 14:03:11,500.00,0.00,usd,true,Paid,cus_SYN_AVA,ava@example.test
+ch_SYN_PART,2027-02-17 10:00,1000.00,100.00,usd,true,Paid,cus_SYN_EVE,eve@example.test
+ch_SYN_FAIL,2027-02-14 09:00:00,500.00,0.00,usd,false,Failed,cus_SYN_AVA,ava@example.test
+ch_SYN_COMMA,2027-02-15 09:00:00,"1,000.00",0.00,usd,true,Paid,,ben@example.test
+ch_SYN_NODEC,2027-02-15 09:00:00,1000,0.00,usd,true,Paid,,ben@example.test
+ch_SYN_EURO,2027-02-15 09:00:00,"1.000,00",0.00,usd,true,Paid,,ben@example.test
+ch_SYN_NEG,2027-02-15 09:00:00,-50.00,0.00,usd,true,Paid,,ben@example.test
+ch_SYN_PENDING,2027-02-15 09:00:00,10.00,0.00,usd,false,Pending,,ben@example.test
+ch_SYN_SUCC,2027-02-15 09:00:00,10.00,0.00,usd,true,Succeeded,,ben@example.test
+ch_SYN_JPY,2027-02-15 09:00:00,1000.00,0.00,jpy,true,Paid,,ben@example.test
+ch_SYN_DMY,15/02/2027 09:00,10.00,0.00,usd,true,Paid,,ben@example.test
+ch_SYN_BADDAY,2027-02-30 09:00,10.00,0.00,usd,true,Paid,,ben@example.test
+,2027-02-18 09:00:00,10.00,0.00,usd,true,Paid,,nobody@example.test

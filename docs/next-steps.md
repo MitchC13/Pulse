@@ -39,7 +39,35 @@ The Meta Ads page is live (Marketing, then **Meta Ads**; founders and Isaac only
 
 You can also send the file to Claude in a session to check it first. It is never committed to GitHub.
 
-## 4. Smaller open decisions
+## 4. Obsidian notes: saving is written, switched off, waiting for approval
+
+**Tech & Integrations → Integrations → Obsidian notes** (founders, two-step sign-in) lets you choose individual `.md` notes, see exactly what would be sent (title, size, properties, tags, links, the full text) and confirm that exact set. It is one-way and by hand. PULSE never opens the vault, can't pick a folder, never syncs in the background and is labelled **Not connected**. Notes that look like they hold passwords, keys, card or bank numbers, or SIN/SSN are blocked (a safety net, not a guarantee).
+
+**Saving is built but switched off** (`OBSIDIAN_SAVING_ENABLED` and `OBSIDIAN_SAVED_NOTES_ENABLED` in `src/lib/obsidian-save.ts`, both `false`). It uses the safest defaults; change any you disagree with before it's switched on:
+
+1. **Where notes go:** a standalone notes table in PULSE's own database (`pulse_obsidian_notes`), not attached to projects or customers.
+2. **Who can read them:** founders signed in with two-factor only, enforced by the database (row-level security) as well as the page. Nobody can write to the table directly.
+3. **Same name again:** names match ignoring letter case and accent encoding. Same name and same text: "already saved", nothing written. Same name, different text: the whole upload is refused; remove the old note first. Nothing is ever overwritten.
+4. **Removing:** any founder (two-factor) can remove a note on **Saved notes**; its text is wiped at once. The name, a fingerprint of the text, who saved and who removed it, and when, are kept.
+5. **What notes may contain:** the automatic block list only. Borrower or customer names are not refused automatically.
+
+To switch it on: review and apply `supabase/migrations/20261221000100_pulse_obsidian_notes.sql` (not applied; needs Postgres 13+), check that a non-founder and a founder without two-factor can't read or save, then set both switches to `true` and deploy.
+
+## 5. Payment check (Stripe and Whop): preview only
+
+**Finance → Payment check (preview)** (founders) runs on a synthetic sample. Every result is a proposal; nothing is marked paid, nothing is written, and "no match found" never means unpaid. Real Stripe or Whop files are refused without being opened, and PULSE's own records aren't compared, until:
+
+1. A real export layout is checked column by column (Stripe exports follow the filters and columns chosen; Whop's tax report has one row per sale *and* tax region, and is never treated as payments).
+2. A founder confirms the complete, verified list of Stripe and Whop accounts for each business, and which are live.
+3. PULSE can load its collections as one consistent set (today's capped page loads can't prove that).
+
+## 6. GHL and Slack: offline only
+
+**GHL** has no connection. The matching rules are tested on synthetic data, and every proposal is withheld until PULSE can read its own customers, emails and deals as one consistent snapshot across every business (a database function returning all of it in one transaction, with a revision number). Before going live: a sub-account (location) token with `contacts.readonly` and `opportunities.readonly` only, a founder-verified map of each sub-account to its business, and the paging limit (page × limit up to 10,000, then `searchAfter`) handled.
+
+**Slack** has no token, channel or sender, and sending is switched off. The approval shown on **Tech → Slack alerts** is a preview only. Going live needs: a bot with `chat:write` only (not `chat:write.public`), invited to one chosen channel, a founder approval recorded on PULSE's server (scoped to that channel, those events and that message format, revocable, checked at send time), PULSE's verified web address for links, and one message per second at most.
+
+## 7. Smaller open decisions
 
 - **GitHub repository is public.** Make it private on GitHub (Settings, General, Danger Zone, Change visibility) whenever you're ready; Vercel keeps deploying.
 - **Q1-031 (partner pilot attribution) was moved to the team.** Re-running the same data-pack import would mark it founder-only again; move it back by hand afterwards if that happens.
